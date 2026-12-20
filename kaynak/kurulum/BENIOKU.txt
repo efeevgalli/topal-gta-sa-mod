@@ -1,0 +1,22 @@
+TOPAL MOD - GTA San Andreas                                   Yapimci: evgalli
+
+KURULUMSUZ PAKET
+1. Temiz bir GTA San Andreas 1.0 US gerekir (gta_sa.exe 14.383.616 bayt). Steam ve Rockstar surumleri once 1.0 US'ye dusurulmelidir.
+2. Bu zip'in icindeki her seyi oyun klasorune (gta_sa.exe'nin yanina) kopyala, "degistirilsin mi" sorusuna evet de.
+3. Oyunu gta_sa.exe ile ac.
+
+Icindekiler: Topal Mod, CLEO 5.5.1, Mod Loader 0.3.10, SilentPatch, Widescreen Fix. Baska bir sey indirmen gerekmez.
+Bu araclar oyununda zaten varsa yalnizca "modloader" klasorundeki "Topal ..." klasorlerini kopyalaman yeter.
+
+KALDIRMA
+modloader klasorundeki "Topal ..." klasorlerini sil. Orijinal oyun verileri degismez.
+Yalnizca bir parcayi istemiyorsan yalniz onun klasorunu sil.
+
+AYARLAR: modloader\Topal Gorevler\TopalGorev.ini
+Zorluk=2 (zor), 1 (normal), 0 (kolay)   Icerik=0 gorevlerin ici orijinal kalir   Oda=0 hayran evi kapanir
+Genis ekran ayarlari: scripts\GTASA.WidescreenFix.ini
+
+TUSLAR: K ek gorevi gec, J dans et, E hayran evinde kullan, Q kapat
+
+Hayran yapimidir, resmi degildir. Rockstar Games, Take-Two ve Topal kanaliyla bagi yoktur. Para ile satilamaz.
+Diger araclarin lisanslari "lisanslar" klasorundedir.

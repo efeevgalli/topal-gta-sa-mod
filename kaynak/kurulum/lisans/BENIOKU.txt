@@ -1,0 +1,9 @@
+Bu pakette baska yapimcilarin araclari da degistirilmeden yer alir:
+
+CLEO 5.5.1             MIT      https://github.com/cleolibrary/CLEO5
+Mod Loader 0.3.10      MIT      https://github.com/thelink2012/modloader
+SilentPatch SA 34.1    MIT      https://github.com/CookiePLMonster/SilentPatch
+Widescreen Fix (SA)    GPL-3.0  https://github.com/ThirteenAG/WidescreenFixesPack   (kaynak kodu da bu adreste)
+Silent's ASI Loader 1.3 (vorbisFile.dll), BASS (bass.dll, un4seen.com, ticari olmayan kullanim icin ucretsiz): CLEO'nun resmi paketinden.
+
+Lisans metinleri bu klasordedir.
