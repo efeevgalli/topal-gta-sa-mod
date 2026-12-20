@@ -45,7 +45,7 @@ def col(name,mid,bounds,boxes=()):
     """COL2 entry with boxes only"""
     lo,hi,c,r=bounds; d=name.encode().ljust(22,b'\0')+struct.pack('<H',mid)+struct.pack('<10f',*lo,*hi,*c,r); nb=len(boxes)
     d+=struct.pack('<HHHBBIIIIIII',0,nb,0,0,0,2 if nb else 0,0,104 if nb else 0,0,0,0,0)
-    for a,b,s in boxes: d+=struct.pack('<6f4B',*a,*b,s,0,0,0xBB)
+    for a,b,s in boxes: d+=struct.pack('<6f4B',*a,*b,s,0,0xFF,0)
     return b'COL2'+struct.pack('<I',len(d))+d
 if __name__=='__main__':
     import shutil

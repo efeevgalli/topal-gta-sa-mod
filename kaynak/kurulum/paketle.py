@@ -11,9 +11,9 @@ with zipfile.ZipFile(O,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
             for i in y.infolist():
                 if ok(i.filename): assert i.filename not in seen,i.filename; seen.add(i.filename); z.writestr(i,y.read(i),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     for f in F:
-        assert os.path.isdir(M+f)
-        for d,_,L in os.walk(M+f):
+        B=next(q for q in [x.rstrip('/')+'/' for x in sys.argv[:1:-1]]+[M] if os.path.isdir(q+f))      # sonraki klasorler oncekilerin yerine gecer
+        for d,_,L in os.walk(B+f):
             for x in sorted(L):
                 if x.lower().endswith('.log'): continue
-                p=os.path.join(d,x); z.write(p,'modloader/'+os.path.relpath(p,M).replace('\\','/')); n+=1; s+=os.path.getsize(p)
+                p=os.path.join(d,x); z.write(p,'modloader/'+os.path.relpath(p,B).replace('\\','/')); n+=1; s+=os.path.getsize(p)
 print(n,'topal files',s//2**20,'MB, loader files',len(seen),'->',os.path.getsize(O)//2**20,'MB')
