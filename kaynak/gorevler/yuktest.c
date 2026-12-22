@@ -1,0 +1,5 @@
+/* the load step itself (not a copy of its sums) on drives written by yuk_olc.py */
+#define main main_
+#include "test.c"
+#undef main
+int main(int c,char** v){ static BEAT B; FILE* f=fopen(v[1],"rb"); int hdr[2],i,k,won=0,n=0; (void)c; g.ped=1; while(fread(hdr,4,2,f)==2){ int L=0; memset(&Z,0,sizeof Z); memset(&T,0,sizeof T); memset(&CH,0,sizeof CH); CH.gate=-1; B.type=T_YUK; B.b=hdr[1]; T.b=&B; U.card=1; T.ox=300; T.oy=10; g.x=g.y=0; T.t0=g.now=100000; Z.go=1; Z.ts=T.run=g.now; g.veh=5; g.playing=1; g.alive=1; T.base=5; g.kind=1; opt_zor=1; g.vhp=1000; g.dt=1/30.f; for(i=k=0;i<hdr[0];i++){ float q[4]; fread(q,4,4,f); if(L) continue; g.vx=q[0]; g.vy=q[1]; g.vz=q[2]; g.vhp-=q[3]; g.now+=33; if(!i){ Z.f[0]=g.vx; Z.f[1]=g.vy; Z.f[2]=g.vz; Z.f[3]=g.vhp; } yuk(); if(!T.b||Z.m>=100||U.card==3){ static int said; if(said<3&&Z.m<100){ said++; printf("<%d of %d m %.0f card %d b %d>",i,hdr[0],Z.m,U.card,T.b!=0); } L=1; } } n++; won+=!L; T.b=0; U.card=0; if(n%200==0){ printf("%d ",won/2); won=0; } } printf("\n"); return 0; }

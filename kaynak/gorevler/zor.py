@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """harder numbers for every task (texts follow the numbers), shorter mission clocks, and who counts as an enemy in which mission"""
-import sys,re; import icerik as I, degisim as G, kapi as K
-KEEP={(15,'COL'),(24,'COL'),(28,'COL'),(49,'COL'),(98,'CONE'),(105,'COL')}      # somebody says the number out loud
+import sys,re; import icerik as I, degisim as G, ekler, kapi as K
+KEEP=set()
 r5=lambda x:int(round(x/5)*5); up=lambda n,k:max(n+1,int(round(n*k)))
 LOG=[]
 def swap(t,old,new,i):
     o=str(old).replace('.',','); n=str(new).replace('.',','); r,c=re.subn(r'(?<![\d,])'+re.escape(o)+r'(?![\d,])',n,t); assert c==1,(i,t,old,new,c); return r
 def sec(d): return d//10 if d%10==0 else d/10
 def hard(i,b,main=0):
-    n,*p=b['typ']; t=b['text']; q=list(p)
+    n,*p=[x for x in b['typ'] if not isinstance(x,dict)]; ek=[x for x in b['typ'] if isinstance(x,dict)]; t=b['text']; q=list(p)
     if (i,n) in KEEP: return
     if n in('COL','CONE','RING'): q[1]=p[1]+1 if n=='RING' or main else up(p[1],1.4); t=swap(t,p[1],q[1],i)
     elif n in('NEAR','HOP','HONK'): q[0]=p[0] if main else up(p[0],1.4); t=swap(t,p[0],q[0],i) if not main else t
@@ -23,14 +23,16 @@ def hard(i,b,main=0):
     elif n=='TAIL': q[1 if 0 else 2]=p[2]+10; t=swap(t,p[2],q[2],i)
     elif n=='BOSS': q[2]=r5(p[2]*1.35)
     else: return
-    if q!=p: LOG.append((i,n,p[:4],q[:4],t)); b['typ']=(n,*q); b['text']=t
+    if q!=p: LOG.append((i,n,p[:4],q[:4],t)); b['typ']=(n,*q,*ek); b['text']=t
 if not getattr(I,'_hard',0):
     I._hard=1
     for i,m in I.MIS.items():
         for b in m['beats']:
             if b['k']=='task': hard(i,b)
     for i,d in G.DEG.items():
-        for a in d['adim']: hard(i,a,1)
+        for a in d['adim']:
+            for e in a['adim']:
+                if e['typ'] in('COL','CHASE','TAIL'): v=dict(typ=(e['typ'],e['a'],e['b'],e['c'],e['h']),text=e['text']); hard(i,v,1); _,e['a'],e['b'],e['c'],e['h']=v['typ']; e['text']=v['text']
 # ---- clocks of the missions themselves: 10 % less (not the very short ones and not the long drive to San Fierro, which has a new stop in it)
 import struct
 def clocks():

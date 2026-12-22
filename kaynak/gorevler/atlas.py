@@ -38,9 +38,18 @@ def star(d):
     for k in range(10): a=-np.pi/2+k*np.pi/5; r=16.5 if k%2==0 else 7.2; p+=U(17+r*np.cos(a),18+r*np.sin(a))
     d.polygon(p,fill=(255,205,70,255))
 icon('YILDIZ',34,34,star)
+def arrow(k):
+    def f(d):
+        P=[(12,3),(22,14),(15.5,14),(15.5,22),(8.5,22),(8.5,14),(2,14)]; q=[]
+        for x,y in P:
+            for _ in range(k): x,y=24-y,x
+            q+=U(x,y)
+        d.polygon(q,fill=WH)
+    return f
+for k,n in enumerate(('YUKARI','SAG','ASAGI','SOL')): icon(n,24,24,arrow(k))
 A.save('gor.png')
-spec=iu.spec_from_file_location('pack','../ui/pack.py'); PK=iu.module_from_spec(spec); sys.path.insert(0,'../ui'); spec.loader.exec_module(PK)
-open('topalgor.dat','wb').write(PK.ck(0x16,PK.ck(1,struct.pack('<HH',1,2))+PK.native('tgor',A,'A888')+PK.ck(3,b''))); A.tobytes; open('gor.raw','wb').write(A.tobytes())
+spec=iu.spec_from_file_location('pack','CALISMA/ui/pack.py'); PK=iu.module_from_spec(spec); sys.path.insert(0,'../ui'); spec.loader.exec_module(PK)
+open('topalgor.dat','wb').write(PK.ck(0x16,PK.ck(1,struct.pack('<HH',3,2))+PK.native('tgor',A,'A888')+PK.native('ttel',Image.open('tel/tel.png').convert('RGBA'),'A888')+PK.native('tson',Image.open('../son/son.png').convert('RGBA'),'A888')+PK.ck(3,b''))); A.tobytes; open('gor.raw','wb').write(A.tobytes())
 with open('gorfont.h','w') as f:
     f.write('/* made by atlas.py */\ntypedef struct{short x,y,w,h;float ox,oy,adv;}GLY;\nstatic const GLY gly[3][256]={\n')
     f.write(',\n'.join('{'+','.join('[%d]={%d,%d,%d,%d,%.3ff,%.3ff,%.3ff}'%((c,)+(v[0] or (0,0,0,0))+v[1:]) for c,v in sorted(GL[t].items()))+'}' for t,_,_ in SETS)+'};\n')

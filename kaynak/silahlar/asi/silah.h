@@ -1,0 +1,24 @@
+/* what each weapon feels like. pw: push into the body that is hit, rec: push into the shooter's arms, kick: camera, degrees, shake: camera shake,
+   col: colour of its light and tracer, tw: tracer width (cm), ts: speed on screen (m/s), two: held with two hands */
+typedef struct{float pw,rec,kick,shake; unsigned col; float tw,ts; int two; const char* ad;}WD;
+#define TIP 57
+static const WD wd[TIP]={
+ [0]={.80f,0,0,.030f,0,0,0,0,"YUMRUK"},[1]={1.15f,0,0,.040f,0,0,0,0,"ALTIN MU\xDETA"},[2]={1.05f,0,0,.035f,0,0,0,0,"\xC7""AY KA\xDEI\xD0I"},[3]={1.05f,0,0,.035f,0,0,0,0,"ELEKTR\xDDKL\xDD COP"},[4]={.65f,0,0,.020f,0,0,0,0,"ZIRH"},
+ [5]={1.45f,0,0,.055f,0,0,0,0,"G\xDCRZ"},[6]={1.35f,0,0,.050f,0,0,0,0,"P\xDDZZA K\xDCRE\xD0\xDD"},[7]={1.05f,0,0,.035f,0,0,0,0,"\xDE\xDD\xDE"},[8]={1.10f,0,0,.040f,0,0,0,0,"YATA\xD0""AN"},[9]={.45f,0,0,.020f,0,0,0,0,"D\xD6NERC\xDD"},
+ [10]={.95f,0,0,.03f,0,0,0,0,"OKLAVA"},[11]={.85f,0,0,.03f,0,0,0,0,"TERL\xDDK"},[12]={.8f,0,0,.03f,0,0,0,0,"MA\xDE""A"},[13]={.7f,0,0,.03f,0,0,0,0,"KIRMIZI B\xDD""BER"},[14]={.3f,0,0,.01f,0,0,0,0,"LALE DEMET\xDD"},[15]={.95f,0,0,.035f,0,0,0,0,"TOPAL'IN BASTONU"},
+ [16]={0,0,0,0,0xFFFF8A3C,0,0,0,"NAR"},[17]={0,0,0,0,0xFFB9E08C,0,0,0,"SO\xD0""AN"},[18]={0,0,0,0,0xFFFF7A2C,0,0,0,"KOR KAFES\xDD"},
+ [22]={ .70f, .55f, .55f,.012f,0xFF48D6F0,1.6f,230,0,"TOPAL 01"},[23]={ .65f, .38f, .38f,0,0xFF9FB4FF,1.0f,200,0,"FISILTI"},[24]={1.55f,1.45f,1.75f,.040f,0xFFFF5A3C,2.6f,250,0,"YED\xDD BELA"},
+ [25]={ .42f,1.65f,1.95f,.055f,0xFFFFA030,1.3f,190,1,"POMPA"},[26]={ .40f,1.85f,2.30f,.065f,0xFFFF7A2C,1.3f,180,0,"\xDC\xC7L\xDC"},[27]={ .38f,1.10f,1.25f,.040f,0xFFFFC24B,1.3f,190,1,"DAVUL"},
+ [28]={ .48f, .34f, .30f,.008f,0xFFFFD23C,1.2f,220,0,"ARI"},[29]={ .52f, .30f, .24f,.006f,0xFF8CD8FF,1.3f,230,1,"POYRAZ"},[30]={ .72f, .48f, .42f,.012f,0xFF2CC8C8,1.8f,270,1,"\xDDZN\xDDK"},[31]={ .66f, .38f, .31f,.010f,0xFFB042E8,1.8f,280,1,"TOPAL TR-1"},
+ [32]={ .48f, .34f, .30f,.008f,0xFF8CE66E,1.2f,220,0,"\xC7""EK\xDDRGE"},[33]={1.60f,1.50f,1.65f,.045f,0xFFE04A5A,2.4f,300,1,"K\xDDL\xDDML\xDD"},[34]={1.95f,1.60f,1.50f,.050f,0xFFFFE27A,3.0f,340,1,"\xDE\xDDM\xDE""EK"},
+ [35]={1.6f,1.70f,2.4f,.09f,0xFFFF8A3C,0,0,1,"D\xD6RTL\xDC"},[36]={1.6f,1.70f,2.4f,.09f,0xFF3C8CFF,0,0,1,"NAZAR"},[37]={.10f,.06f,0,0,0xFFFF7A2C,0,0,1,"MANGAL"},[38]={ .42f, .30f, .16f,.022f,0xFFFF4FC0,2.0f,300,1,"FIRTINA"},
+ [39]={0,0,0,0,0,0,0,0,"P\xDDZZA KUTUSU"},[40]={0,0,0,0,0,0,0,0,"KUMANDA"},[41]={.06f,0,0,0,0,0,0,0,"SPREY"},[42]={.10f,0,0,0,0,0,0,1,"AYRAN"},[43]={0,0,0,0,0,0,0,0,"\xDE\xDDPSAK"},[44]={0,0,0,0,0,0,0,0,"GECE G\xD6ZL\xDC\xD0\xDC"},[45]={0,0,0,0,0,0,0,0,"ISI G\xD6ZL\xDC\xD0\xDC"},[46]={0,0,0,0,0,0,0,0,"PARA\xDE\xDCT"},
+ [49]={1.5f},[50]={1.2f},[51]={1.7f,0,0,0,0xFFFF8A3C}};
+/* where the shot leaves the new models, in the weapon's own space */
+static const struct{BYTE t;float o[3];} NM[]={{22,{.298f,.041f,.104f}},{23,{.434f,.05f,.137f}},{24,{.439f,.016f,.104f}},{25,{.819f,-.049f,.225f}},{26,{.562f,.008f,.123f}},{27,{.762f,-.041f,.219f}},{28,{.264f,0,.088f}},{29,{.523f,-.037f,.151f}},{32,{.469f,.019f,.131f}},{30,{.779f,-.038f,.134f}},{31,{.748f,-.042f,.133f}},{33,{.713f,-.037f,.213f}},{34,{.72f,-.024f,.182f}},{35,{.581f,.038f,.117f}},{36,{.518f,.036f,.101f}},{37,{.963f,-.02f,.43f}},{38,{1.19f,-.094f,.248f}}};
+/* the original places (weapon.dat), only these are replaced: another mod's numbers stay */
+static const struct{BYTE t;float o[3];} EM[]={{22,{.25f,.05f,.09f}},{23,{.40f,.05f,.15f}},{24,{.41f,.03f,.12f}},{25,{.82f,-.02f,.23f}},{25,{.82f,-.02f,.25f}},{26,{.56f,0,.15f}},{27,{.75f,-.06f,.22f}},{28,{.25f,0,.11f}},{29,{.51f,-.01f,.20f}},{32,{.45f,-.05f,.11f}},{30,{.78f,-.06f,.13f}},{31,{.74f,-.04f,.13f}},{33,{.7f,-.05f,.2f}},{34,{.7f,-.05f,.2f}},{35,{.42f,0,.05f}},{36,{.42f,0,.05f}},{37,{.98f,0,.40f}},{38,{1.15f,0,.40f}}};
+/* the five sounds of a shot in the new sound bank: shot, mechanics, left, right, echo */
+static const struct{BYTE t;short s[5];float db;} FS[]={{22,{0x34,0x4E,6,7,8},0},{23,{0x4D,0x4C,0x18,0x18,-1},-7},{24,{0x35,0x4E,0x15,0x16,8},0},{25,{0x49,0x21,0x15,0x16,0x17},0},{26,{0x4A,0x21,0x15,0x16,0x17},0},{27,{0x1E,0x21,0x15,0x16,0x17},0},{28,{0x1D,0x4F,0,1,2},0},{29,{0x12,0x4F,0,1,2},0},{32,{0x11,0x4F,0,1,2},0},{30,{0x41,0x50,3,4,5},0},{31,{0x19,0x50,3,4,5},0},{33,{0x1A,0x50,3,4,0x17},0},{34,{0x1B,0x50,0x15,0x16,0x17},0}};
+/* balance: share of the old damage (only what the player shoots, never head shots) and of the old range; r: the game's own ranges, others are another mod's */
+static const struct{BYTE t;float g; short r[2];} BAL[]={{22,.80f,{30,35}},{23,.75f,{30,35}},{24,.65f,{30,35}},{25,.70f,{40,40}},{26,.65f,{30,35}},{27,.60f,{40,40}},{28,.70f,{30,35}},{29,.72f,{40,45}},{32,.70f,{30,35}},{30,.75f,{70,70}},{31,.70f,{90,90}},{33,.80f,{100,100}},{34,.80f,{100,100}},{38,.35f,{75,75}}};

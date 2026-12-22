@@ -127,13 +127,35 @@ static void __cdecl radar(void){
     if(!open_) open_=VirtualProtect((void*)0x583000,0x8000,PAGE_EXECUTE_READWRITE,&p)?1:-1;
     k[0]=f94; k[1]=f76; k[2]=f40; k[3]=f104; f94=89.6f; f76=89.6f; f40=24.8889f; f104=119.4667f; sx=(SH/448.f)/SW;
     if(open_>0) for(i=0;i<nRP;i++){ old[i]=AT(DWORD,RP[i].a); if(old[i]!=(DWORD)RP[i].v) AT(DWORD,RP[i].a)=(DWORD)RP[i].v; }
-    ((void(__cdecl*)(void))0x58A330)();
+    ((void(__cdecl*)(void))0x58A330)(); rs(9,2);
     if(open_>0) for(i=0;i<nRP;i++) if(old[i]!=(DWORD)RP[i].v) AT(DWORD,RP[i].a)=old[i];
     f94=k[0]; f76=k[1]; f40=k[2]; f104=k[3]; }
 static int wr(DWORD a,const void* d,int n){ DWORD p; if(!VirtualProtect((void*)a,n,PAGE_EXECUTE_READWRITE,&p)) return 0; memcpy((void*)a,d,n); VirtualProtect((void*)a,n,p,&p); FlushInstructionCache(GetCurrentProcess(),(void*)a,n); return 1; }
 static DWORD target(DWORD a){ return AT(BYTE,a)==0xE8?a+5+AT(DWORD,a+1):0; }
 static void hook(DWORD a,void* f){ DWORD r=(DWORD)f-a-5; wr(a+1,&r,4); }
 static int refs(DWORD a,DWORD b,DWORD old,float* nw,int go){ int n=0; for(;a<b;a++) if(AT(DWORD,a)==old&&(AT(BYTE,a-2)==0xD8||AT(BYTE,a-2)==0xD9)){ n++; if(go){ wr(a,&nw,4); if(nRP<128&&a>=0x583000&&a<0x58B000){ RP[nRP].a=a; RP[nRP++].v=nw; } } } return n; }
+/* ---- the big map of the pause menu: one sharp picture for every zoom level ---- */
+static int atlas; static float one=1.f;
+static void* sheet(void){ char* t=*(char**)0xBA6890; char* r; if(!t) return 0; r=*(char**)t; return r&&*(int*)(r+0xC)>=1024?r:0; }
+static void __cdecl mtile(int x,int y,float a,float b,float c,float d){
+    void* r=atlas?sheet():0; float x0=a<c?a:c,x1=a<c?c:a,y0=b<d?b:d,y1=b<d?d:b;
+    if(!r){ ((void(__cdecl*)(int,int,float,float,float,float))0x586520)(x,y,a,b,c,d); return; }
+    if(x<0||x>11||y<0||y>11) return; nv=0; cur=0; rs(9,6); rs(2,3); use(r); quad(x0-.5f,y0-.5f,x1-.5f,y1-.5f,x/12.f,y/12.f,(x+1)/12.f,(y+1)/12.f,WHITE,WHITE); flush(); }
+static void __cdecl mload(int x,int y){ if(!(atlas=sheet()!=0)) ((void(__cdecl*)(int,int))0x584B50)(x,y); }
+/* Widescreen Fix widens only the far view by 15/14, so the map jumped sideways on the first zoom step: both views get the same width */
+static void level(void){
+    static int done; static const struct{DWORD o;BYTE a,b;float v;} W[]={{0x4B999,0x10,0x0D,1.0714286f},{0x49E4D,0x59,0x05,1.0714286f},{0x49ECF,0x59,0x0D,.9333333f},{0x49F5F,0x59,0x0D,1.0714286f}};
+    char* m; int i,ok=0; if(done) return; done=1; m=(char*)GetModuleHandleA("GTASA.WidescreenFix.asi"); if(!m){ fprintf(lg,"map: no widescreen fix\n"); fflush(lg); return; }
+    if(((IMAGE_NT_HEADERS*)(m+((IMAGE_DOS_HEADER*)m)->e_lfanew))->OptionalHeader.SizeOfImage>0x100000)
+        for(i=0;i<4;i++){ BYTE* p=(BYTE*)m+W[i].o; float* f=*(float**)(p+4); if(p[0]==0xF3&&p[1]==0x0F&&p[2]==W[i].a&&p[3]==W[i].b&&(char*)f>m&&(char*)f<m+0x170000&&fabsf(*f-W[i].v)<.0005f) ok++; }
+    if(ok==4) for(i=0;i<4;i++){ float* f=&one; wr((DWORD)m+W[i].o+4,&f,4); }
+    fprintf(lg,"map: widescreen fix values %d of 4 -> %s\n",ok,ok==4?"same width in both views":"left alone"); fflush(lg); }
+static void __fastcall bigmap(void* t){ level(); atlas=sheet()!=0; rs(9,6); ((void(__fastcall*)(void*))0x575130)(t); rs(9,2); }
+static void mappatch(void){
+    static const struct{DWORD at,to;void* f;} M[]={{0x5756E0,0x586520,mtile},{0x573E04,0x584B50,mload},{0x57BA28,0x575130,bigmap}}; int i,bad=0; BYTE n2[2]={0x90,0x90},six=6;
+    for(i=0;i<3;i++) if(target(M[i].at)!=M[i].to) bad++; if(AT(WORD,0x5753F1)!=0x1C76||AT(WORD,0x5753F3)!=0x05C6) bad++; if(AT(DWORD,0x586918)!=0x096A026Au) bad++; if(AT(float,0x585992)!=2990.f) bad++;
+    if(!bad){ for(i=0;i<3;i++) hook(M[i].at,M[i].f); wr(0x5753F1,n2,2); wr(0x586919,&six,1); { float full=3000.f; wr(0x585992,&full,4); } }   /* 2990: the marks sat up to ten metres off near the edges */
+    fprintf(lg,"map: %s\n",bad?"things differ, left alone":"patched"); }
 static const struct{DWORD at,to;void* f;} H[]={{0x58FBD6,0x58EAF0,info},{0x58FBDB,0x58D9A0,wanted},{0x58FC53,0x58A330,radar},{0x58AE5D,0x71A820,zone},{0x58B156,0x71A700,veh},{0x58A823,0x728350,ring0},{0x58A8CD,0x728350,ring1},{0x58A977,0x728350,ring1},{0x58AA25,0x728350,ring1}};
 static const struct{DWORD a;BYTE o,g,r;} SEA[]={{0x575486,6,11,0},{0x5758F0,10,15,0},{0x575AB5,6,15,0},{0x586437,6,11,0}};
 static int patch(int go){
@@ -149,5 +171,5 @@ static int patch(int go){
     return bad; }
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
     if(r==DLL_PROCESS_ATTACH){ char f[MAX_PATH]; int n=GetModuleFileNameA(h,dir,MAX_PATH),bad; while(n&&dir[n-1]!='\\') n--; dir[n]=0; wsprintfA(f,"%sTopalHud.log",dir); lg=fopen(f,"w"); if(!lg) lg=fopen("NUL","w");
-        bad=patch(0); if(bad) fprintf(lg,"%d things differ, nothing changed: the game keeps its own HUD\n",bad); else patch(1); fflush(lg); }
+        bad=patch(0); if(bad) fprintf(lg,"%d things differ, nothing changed: the game keeps its own HUD\n",bad); else{ patch(1); mappatch(); } fflush(lg); }
     return TRUE; }

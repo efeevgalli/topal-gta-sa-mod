@@ -1,0 +1,3 @@
+# every kind of player and every quarter of the missions in a process of its own. $1 rounds, $2 detail
+rm -f test.exe; cmd //c ".\\b.bat cl /nologo /W3 /O2 /MT /D_CRT_SECURE_NO_WARNINGS /DSELFTEST test.c" 2>&1 | grep -E "error|C4013|C4700|C4715" | head -30
+[ -e test.exe ] || { echo "NOT BUILT, no result"; exit 1; }; rm -f tout??.txt; for p in 0 1 2 3; do for h in 0 1 2; do PL=$p M0=$((h*34)) M1=$((h==2?100:h*34+34)) timeout ${T:-100} ./test.exe $1 $2 > tout$p$h.txt 2>&1 & done; done; wait; grep -h "^!!\|too long\|never shown" tout??.txt | sort | uniq -c | head -${H:-40}; echo runs without problems: $(grep -l "problems 0" tout??.txt | wc -l) of 12

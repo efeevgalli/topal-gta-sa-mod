@@ -12,6 +12,8 @@ for i,(m,t,kd) in enumerate(K):
     if kd==4 and m=='oda': c=np.repeat((z['tile_oda']/255.)[:,None],2,0)*(.22+.45*c)
     if kd==5: c=np.repeat((z['tile_'+m]/255.)[:,None],2,0).repeat(3,1)
     if kd==6: N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); N/=np.linalg.norm(N,axis=1,keepdims=True); c=np.clip(.62+.28*N[:,2]+.16*np.abs(N[:,0]),.3,1)[:,None,None]*np.ones((n,3,3)) if m!='cark' else c*.95
+    if t in('tev_figur','tev_manken'):        # soft light on the little figures: from above and from the room
+        N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); _,v=np.unique(np.round(P.reshape(-1,3),4),axis=0,return_inverse=True); v=v.ravel(); S=np.zeros((v.max()+1,3)); np.add.at(S,v,np.repeat(N,3,0)); S/=np.maximum(np.linalg.norm(S,axis=1,keepdims=True),1e-12); S=S[v].reshape(-1,3,3); c=np.clip(.70+.20*S[...,2]+(.14*S[...,1] if t=='tev_figur' else -.20*S[...,1]+.05*S[...,0]),.4,1)[...,None]*np.array([1.,.97,1.])
     if kd==3: a[:]=.09
     if n and c.shape[1]==1: c=c.repeat(3,1)
     o[f'P{i}'],o[f'U{i}'],o[f'C{i}']=P,z[f'U{i}'],(np.concatenate([c,a],-1)*255+.5).clip(0,255).astype('u1')

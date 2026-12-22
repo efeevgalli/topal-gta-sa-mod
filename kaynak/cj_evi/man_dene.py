@@ -1,0 +1,5 @@
+"""what is really outside each window: blender -b --python manzara.py -- x 10x10 cevre2.npz"""
+s=open('gor.py').read(); s=s[:s.index("cam=bpy.data.objects.new")]; __file__=__import__('os').getcwd()+'/x.py'; exec(s); S.render.film_transparent=True; S.eevee.taa_render_samples=48; S.render.image_settings.color_mode='RGBA'
+cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); S.collection.objects.link(cam); S.camera=cam; q=cam.data; q.clip_start=.3; q.clip_end=900
+V=dict(a1=((2497,-1715,20),(2500,-1760,17),52,(400,250)),a2=((2490,-1715,20),(2470,-1750,17),52,(400,250)),a3=((2506,-1715,20),(2540,-1750,17),52,(400,250)),a4=((2512,-1680,16.5),(2550,-1660,16.5),52,(400,250)),a5=((2500,-1684,16),(2530,-1664,16.5),52,(400,250)),a6=((2480,-1680,16.5),(2440,-1665,17),52,(400,250)),a7=((2495,-1686,16),(2510,-1655,17.5),52,(400,250)),a8=((2492.4,-1689,15.3),(2492.0,-1660,17.6),46,(400,375)))
+for n,(p,t,f,(w,h)) in V.items(): S.render.resolution_x,S.render.resolution_y=w,h; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); q.angle=math.radians(f); S.render.filepath=f'{H}/rn/man_{n}.png'; bpy.ops.render.render(write_still=True)

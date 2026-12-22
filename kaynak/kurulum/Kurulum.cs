@@ -18,15 +18,15 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Topal Mod - GTA San Andreas")]
 [assembly: AssemblyCompany("evgalli")]
 [assembly: AssemblyCopyright("Yapımcı: evgalli")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 
 class Dur : Exception { public int Kod; public Dur(int k, string m) : base(m) { Kod = k; } }
 
 static class Is
 {
     public const string Ad = "Topal Mod - GTA San Andreas", Anahtar = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\TopalModGTASA", Kaldirici = "TopalMod_Kaldir.exe";
-    public static readonly string[] Klasorler = { "Topal Arabalar", "Topal Dostlar", "Topal Dusmanlar", "Topal Ev", "Topal Gorevler", "Topal HUD", "Topal Menu", "Topal Sehir", "Topal Skin" };
+    public static readonly string[] Klasorler = { "Topal Arabalar", "Topal CJ Evi", "Topal Dostlar", "Topal Dusmanlar", "Topal Ev", "Topal Gorevler", "Topal HUD", "Topal Isaretler", "Topal Menu", "Topal Sehir", "Topal Silahlar", "Topal Skin" };
     public static Action<int, string> Durum = delegate { };
     public static bool Kayitsiz;
 
@@ -98,11 +98,11 @@ static class Is
     }
     public static void Kur(string k, bool araclar)
     {
-        Denetle(k); if (!Yazilir(k)) throw new Dur(7, "Bu klasöre yazma izni yok."); DriveInfo d = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(k))); if (d.AvailableFreeSpace < 700L << 20) throw new Dur(8, "Diskte en az 700 MB boş yer olmalı.");
+        Denetle(k); if (!Yazilir(k)) throw new Dur(7, "Bu klasöre yazma izni yok."); DriveInfo d = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(k))); if (d.AvailableFreeSpace < 1000L << 20) throw new Dur(8, "Diskte en az 1 GB boş yer olmalı.");
         string ml = Path.Combine(k, "modloader"); Durum(16, "Eski Topal dosyaları temizleniyor..."); foreach (string f in Klasorler) Sil(Path.Combine(ml, f));
         Assembly as_ = Assembly.GetExecutingAssembly(); using (ZipArchive z = new ZipArchive(as_.GetManifestResourceStream("paket.zip"), ZipArchiveMode.Read)) { if (araclar) AracKur(z, k); Cikar(z, k, delegate (string n) { return n.StartsWith("modloader/Topal "); }, 17, 97, "Topal Mod kuruluyor..."); }
         string kal = Path.Combine(k, Kaldirici); using (Stream s = as_.GetManifestResourceStream("kaldir.exe")) using (FileStream o = File.Create(kal)) s.CopyTo(o);
-        if (!Kayitsiz) using (RegistryKey r = Registry.CurrentUser.CreateSubKey(Anahtar)) { r.SetValue("DisplayName", Ad); r.SetValue("Publisher", "evgalli"); r.SetValue("DisplayVersion", "1.0"); r.SetValue("DisplayIcon", kal); r.SetValue("InstallLocation", k); r.SetValue("UninstallString", "\"" + kal + "\""); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", 430000); }
+        if (!Kayitsiz) using (RegistryKey r = Registry.CurrentUser.CreateSubKey(Anahtar)) { r.SetValue("DisplayName", Ad); r.SetValue("Publisher", "evgalli"); r.SetValue("DisplayVersion", "2.2"); r.SetValue("DisplayIcon", kal); r.SetValue("InstallLocation", k); r.SetValue("UninstallString", "\"" + kal + "\""); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", 640000); }
         Durum(100, "Kurulum tamam. İyi eğlenceler!");
     }
 #endif

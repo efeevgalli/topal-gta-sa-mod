@@ -2,7 +2,7 @@
 
 ![Topal Mod](resimler/acilis.jpg)
 
-[itsTopal](https://www.youtube.com/@itsTopal) kanalı için hazırlanmış **hayran yapımı** bir GTA San Andreas dönüşümü. Karakterden menüye, şehirdeki tabelalardan ana görevlere kadar oyunun büyük bölümünü değiştirir.
+[itsTopal](https://www.youtube.com/@itsTopal) kanalı için hazırlanmış **hayran yapımı** bir GTA San Andreas dönüşümü. Karakterden silahlara, şehirdeki tabelalardan ana görevlere kadar oyunun büyük bölümünü değiştirir.
 
 **Yapımcı: evgalli**
 
@@ -30,60 +30,106 @@ Program imzasız olduğu için Windows "bilgisayarınızı korudu" uyarısı gö
 
 ## Neler var?
 
-### Karakter
-CJ'nin yerinde Topal: yüz, gözlük, saç, sakal ve kanal logolu tişört.
+*Aşağıdaki resimlerin çoğu gerçek oyundan, bir bölümü modu hazırlarken üretilen önizlemelerdendir.*
+
+### Karakter ve kıyafetler
+CJ'nin yerinde Topal: yüz, gözlük, saç, sakal ve kanal logolu tişört. Hayran evindeki gardıropta beş kıyafet daha var; hikâye ilerledikçe açılır, puanla alınır.
 
 ![Karakter](resimler/karakter.jpg)
 
-### Menü ve yükleme ekranları
-![Menü](resimler/menu.jpg)
-![Yükleme ekranları](resimler/yukleme_ekranlari.jpg)
+### Ana görevler
+- Görevlerin özü, yerleri ve sonu aynı kalır; **55 görevin** içine toplam **164 yeni adım** eklendi: telefonla arama, kilit açma, kablo kesme, sorgu, gizlilik, kanıt fotoğrafı, konvoy ve daha fazlası.
+- **10 bölüm sonu düşmanı** ve 106 isteğe bağlı ek görev.
+- Bir adımda başarısız olursan yeniden başlar ve biraz kolaylaşır. İki kez olmadıysa **K** ile geçebilirsin, ana görev takılmaz.
+- Oyun **zor** ayarda gelir, ayar dosyasından kolaylaştırılabilir.
+- **Mission Passed** ve **Mission Failed** ekranları baştan yapıldı.
 
-### HUD ve harita
-Sağ üstte duruma göre ifadesi değişen portre, yeni göstergeler ve mor harita.
+![Görev bitti](resimler/gorev_bitti.jpg)
+![Görevler](resimler/gorevler.jpg)
 
-![HUD](resimler/hud.jpg)
-![Harita](resimler/harita.jpg)
+### Telefon
+**T** ile Topal telefonunu cebinden çıkarır. 12 uygulama: Sultan'ı getirtme, kurye, küçük işler, taksi, rehber, kamera ve selfie, müzik, hava durumu, yılan, atari, profil ve ayarlar.
 
-### Şehir
-Los Santos, San Fierro, Las Venturas ve kırsalda yüzlerce yeni tabela, reklam panosu ve duvar resmi.
+![Telefon](resimler/telefon.jpg)
+![Selfie](resimler/selfie.jpg)
+
+### Sultan
+Topal'ın arabası, 01 plakalı. Telefondan görünümünü seç, Kurye Necati bulunduğun yere sürsün.
+
+![Sultan](resimler/sultan.jpg)
+
+### Silahlar ve vuruş hissi
+44 yeni silah ve eşya, yeni sesler ve efektler, yeni nişangâh ve jetpack. Düşmanlar vurulduğu yere göre tepki verir. Kan seviyesi ve uzuv kopması ayarlanabilir ya da kapatılabilir.
+
+![Silahlar](resimler/silahlar.jpg)
+
+### Hayran evi
+Grove Street'te CJ'in evinin karşısındaki kapı artık açılıyor. Hikâye ilerledikçe Angel Pine, San Fierro, Las Venturas ve Verdant Meadows'ta da aynı eve açılan kapılar çıkar. Ek görev puanlarınla silah, zırh, daha yüksek can sınırı ve kıyafet alabilirsin. İçeride atari, yumruk makinesi, şans çarkı, dans pisti ve iş panosu var.
+
+![Hayran evi](resimler/hayran_evi.jpg)
+
+### CJ'in yeni evi
+Dışı ve içi baştan yapıldı.
+
+![CJ'in evi](resimler/cj_evi.jpg)
+![Evin içi](resimler/cj_evi_ici.jpg)
+
+### Yaşayan Grove Street
+Mahalle hikâyeye göre yedi aşamada değişir, sonunda gece şenliği kurulur. Haritaya **50 gizli figür** saklandı, serbest gezide rastgele sokak olayları çıkar.
+
+![Grove Street](resimler/grove_street_asamalari.jpg)
+
+### Şehir ve trafik
+Los Santos, San Fierro, Las Venturas ve kırsalda yüzlerce yeni tabela, reklam panosu ve duvar resmi. Yollarda daha çok araç var ve araçlar daha uzaktan görünür.
 
 ![Los Santos](resimler/sehir_los_santos.jpg)
 ![Las Venturas](resimler/sehir_las_venturas.jpg)
 
-### Çeteler, polis, dostlar
+### Çeteler, polis, dostlar ve arabaları
 ![Düşmanlar](resimler/dusmanlar.jpg)
 ![Dostlar](resimler/dostlar.jpg)
-
-### Arabalar
-Hikâyede geçen 38 araca yeni boya.
-
 ![Arabalar](resimler/arabalar.jpg)
 
-### Ana görevler ve ek görevler
-- Ana görevlerin özü aynı kalır; birçoğunun içine yeni adımlar eklendi.
-- 100 görevde isteğe bağlı ek görevler var. Yapamazsan ana görev bozulmaz, bitirirsen **ek görev puanı** kazanırsın.
-- Oyun **zor** ayarda gelir: süreler kısa, düşmanlar daha dayanıklı ve isabetli, görevlerde aldığın hasar daha fazla.
+### Menü, HUD ve harita
+Yeni menü ve yükleme ekranları, duruma göre ifadesi değişen portre, keskin harita ve anlamlı işaretler: sarı daire gidilecek yer, kırmızı düşman, mavi dost ya da görev aracı, yeşil eşya, mor isteğe bağlı ek görev.
 
-![Görevler](resimler/gorevler.jpg)
+![Menü](resimler/menu.jpg)
+![Yükleme ekranları](resimler/yukleme_ekranlari.jpg)
+![HUD](resimler/hud.jpg)
+![Harita](resimler/harita.jpg)
 
-### Hayran evi
-Grove Street'te, CJ'in evinin karşısındaki kapalı ev artık açılıyor. Puanlarınla minigun, daha yüksek can sınırı, zırh ve başka şeyler alabilirsin. İçeride atari, yumruk makinesi, şans çarkı, dans pisti ve tekrar yapılabilen ek görevler var.
+### Kayıtlar
+**F6** hızlı kayıt yapar, geçilen her görevden sonra da otomatik kayıt alınır. İkisi de yalnız boş kayıt yerlerini kullanır, senin yaptığın kayıtların üstüne yazmaz.
 
-![Hayran evi](resimler/hayran_evi.jpg)
+### 4:3 ekran
+Hem geniş ekranda hem 4:3'te çalışır.
 
-*Resimlerin bir bölümü oyundan değil, modu hazırlarken üretilen önizlemelerdendir.*
-
-## Tuşlar ve ayarlar
+## Tuşlar
 
 | Tuş | Ne yapar |
 |---|---|
-| K | Ek görevi geç |
+| T | Telefon (oklar, Enter, Backspace) |
+| F6 | Hızlı kayıt |
+| K | Ek görevi ya da iki kez yapılamayan adımı geç |
 | J | Dans et |
 | E / Q | Hayran evinde kullan / kapat |
 
-`modloader\Topal Gorevler\TopalGorev.ini`: `Zorluk=2` zor, `1` normal, `0` kolay · `Icerik=0` görevlerin içi orijinal kalır · `Oda=0` hayran evi kapanır.
-Geniş ekran ayarları: `scripts\GTASA.WidescreenFix.ini`.
+## Ayarlar
+
+`modloader\Topal Gorevler\TopalGorev.ini`
+
+| Ayar | Anlamı |
+|---|---|
+| `Zorluk` | 2 zor, 1 normal, 0 kolay |
+| `Icerik` | 0 yapılırsa görevlerin içi orijinal kalır |
+| `Oda`, `Telefon`, `Figurler`, `Mahalle`, `SokakOlayi` | 1 açık, 0 kapalı |
+| `HizliKayit`, `OtoKayit`, `SonEkrani` | 1 açık, 0 kapalı |
+| `Trafik` | 2 çok araç, 1 biraz fazla, 0 oyunun kendi hâli |
+
+Silahlar, kan ve uzuv kopması: `modloader\Topal Silahlar\TopalSilah.ini` · İşaretler: `modloader\Topal Isaretler\TopalIsaret.ini` · Geniş ekran: `scripts\GTASA.WidescreenFix.ini`
+
+## Eski sürümden geçiş
+Kurulumlu sürümde yeni kurulumu aynı klasöre yapman yeter. Kurulumsuzda önce `modloader` içindeki `Topal ...` klasörlerini sil, sonra yenilerini kopyala. Kayıtların kalır.
 
 ## Sorun olursa
 - **Oyun kayıt açarken kapanıyorsa:** `modloader\Topal Ev` içinde `TopalEv.asi` dosyasının durduğunu denetle. Ev bu dosya olmadan çalışmaz.
@@ -99,7 +145,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-b2b9099e905af42a6bd5c135349e2130e5a08822e123d0840f101aaf2887e85d  Topal_Mod_Kurulum.exe
-0dd3205b095e91a53cb10f45858a8a2a34c0326da9bc4a1d57db044af7754bcf  Topal_Mod_Kurulumsuz.zip
+3161d8ffe1de41d4f5bfc06bc8488a84898b9b6b57426b0d38e1cbb64038f6ab  Topal_Mod_Kurulum.exe
+62a540d7c7c714d806bb67db6ddd5aace0c3948dd9a998319ad3c60d009f824a  Topal_Mod_Kurulumsuz.zip
 ```
 </details>

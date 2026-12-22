@@ -1,0 +1,5 @@
+"""what is really outside each window: blender -b --python manzara.py -- x 10x10 cevre2.npz"""
+s=open('gor.py').read(); s=s[:s.index("cam=bpy.data.objects.new")]; __file__=__import__('os').getcwd()+'/x.py'; exec(s); S.render.film_transparent=True; S.eevee.taa_render_samples=48; S.render.image_settings.color_mode='RGBA'
+cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); S.collection.objects.link(cam); S.camera=cam; q=cam.data; q.clip_start=.3; q.clip_end=900
+V=dict(kuzey=((2492.4,-1689,15.3),(2492.0,-1660,18.4),46,(1024,960)),kapi=((2487.6,-1693,15.6),(2470,-1676,15.2),34,(608,960)),yatak=((2488.6,-1702.8,19.2),(2460,-1690,17.4),56,(1024,692)),mutS=((2495,-1686,16),(2510,-1655,17.5),52,(1016,644)),mutE=((2500,-1684,16),(2530,-1664,16.8),52,(912,380)))
+for n,(p,t,f,(w,h)) in V.items(): S.render.resolution_x,S.render.resolution_y=w,h; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); q.angle=math.radians(f); S.render.filepath=f'{H}/rn/man_{n}.png'; bpy.ops.render.render(write_still=True)

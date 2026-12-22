@@ -1,0 +1,12 @@
+/* the phone over a picture of the game */
+#define main main_old
+#include "shots.c"
+#undef main
+static int hand_lens(float* a,float* b){ (void)a; (void)b; return 0; }
+static int dress(int k){ return 1; } static int st_[400]; static int sget(int id){ return st_[id]; } static void sset(int id,int v){ st_[id]=v; } static int onmis(void){ return 0; } static int roomok(void){ return 1; } static void music(int k){} static int guns(int* t,int m){ return 0; }
+int main(int c,char** v){ int s=atoi(v[5]),i; FILE* f; st_[SP]=0; put_(1285,B_ILK|B_OTO|B_TEL|(s==2?B_RENK*2:0)); st_[SY]=912; st_[SA]=1340; st_[SR]=31; st_[SF]=7; SW_=atoi(v[1]); SH_=atoi(v[2]); atl=malloc(AW*AH*4); scr=malloc(SW_*SH_*3); f=fopen("gor.raw","rb"); fread(atl,1,AW*AH*4,f); fclose(f); f=fopen(v[3],"rb"); fread(scr,1,SW_*SH_*3,f); fclose(f);
+    g.now=100400; g.dt=.033f; g.hour=21; g.min=7; g.kills=214; g.heads=33; g.cars=58; cm=-1; g.mission=-1; g.alive=g.playing=1; R.near_=-1; srand(5); P.on=1; P.a0=g.now-2000; st_[ST]=0;
+    if(s==0) P.sel=0; if(s==1){ P.app=A_SUL; P.look=0; } if(s==2){ P.app=A_SUL; P.look=2; D.st=DD_YOLDA; D.car=1; D.r=126; ptell("Necati yola \xE7\xFDk\xFDyor.",1); } if(s==3){ P.app=A_SUL; P.look=3; if(0) g.veh=77; st_[ST]=2<<2; } if(s==4){ P.app=A_SUL; P.look=1; put_(85,B_ILK|B_TEL); ptell("35 puan daha gerekiyor.",0); } if(s==5){ P.app=A_TAK; P.sel=8; } if(s==6){ P.app=A_REH; P.call=3; P.cline=1; P.callt=g.now-4200; U.on=1; U.sw="Big Smoke"; U.st="Tam sipari\xFE veriyordum, bekle."; U.s0=g.now-1500; U.s1=g.now+2000; }
+    if(s==7){ P.app=A_MUZ; P.mus=1; P.sel=1; g.kind=1; } if(s==8){ P.app=A_HAV; P.wsel=3; P.sel=0; } if(s==9){ P.app=A_YIL; yil_new(); for(i=0;i<300&&!Y.over;i++){ g.now+=120; Y.t=g.now; g.pu=Y.fy<Y.y[0]; g.pd=Y.fy>Y.y[0]; g.pl=!g.pu&&!g.pd&&Y.fx<Y.x[0]; g.pr=!g.pu&&!g.pd&&Y.fx>Y.x[0]; if(Y.score==9) break; yil_run(); } P.a0=g.now-2000; P.msg=0; } if(s==10){ P.app=A_PRO; P.sel=1; } if(s==11){ P.app=A_AYA; P.sel=0; st_[ST]=1<<2; } if(s==12){ P.app=A_KAM; P.selfie=1; P.shot=0; }
+    if(s==13){ P.app=A_IS; P.sel=6; } if(s==14){ P.app=A_REH; P.call=2; P.callt=g.now-1300; } if(s==11){ P.app=A_KAM; P.selfie=2; P.flash=0; } if(s==12&&0){} if(s==15){ P.sel=7; P.a0=g.now-90; st_[ST]=3<<2; }
+    if(s==13){ memset(&P,0,sizeof P); P.on=1; P.a0=g.now-2000; P.app=A_REH; P.sel=4; P.known=1; } if(s==14){ P.call=0; P.app=A_KAM; P.selfie=1; P.flash=0; } draw_all(); f=fopen(v[4],"wb"); fwrite(scr,1,SW_*SH_*3,f); fclose(f); return 0; }

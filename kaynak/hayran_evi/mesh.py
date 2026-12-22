@@ -64,12 +64,14 @@ def place(n,at,yaw=0,s=1.,R=None,kind=0,swap=None):
             if swap and k in swap: k2=swap[k]; add(k2,W[q],g['uv'][q],kind); continue
             if not tn or k not in T:
                 c=np.array(col[:3],'f4'); c=min(PAL,key=lambda z:np.abs(np.array(PAL[z])-c).sum()); add('tev_renk',W[q],np.tile(uvp(c),(len(q),3,1)),kind); continue
-            nm=('k_'+k.replace('(','').replace(')',''))[:24]
+            nm=('k_'+k.replace('(','').replace(')',''))[:24]; nm=k if k[:3]=='tp_' else nm
             if nm not in TEXOUT:
                 im=decode_(T[k]); TEXOUT[nm]=1
                 if k in TINT: a=np.array(im).astype('f4'); l=a[...,:3].mean(2); l=l/max(l.mean(),1); a[...,:3]=np.clip(np.array(TINT[k])*l[...,None],0,255); im=Image.fromarray(a.astype('u1'),'RGBA')
-                if max(im.size)>128: im=im.resize((im.width*128//max(im.size),im.height*128//max(im.size)),Image.LANCZOS)
+                if k=='tp_jetpack': im=im.resize((512,512),Image.LANCZOS)
+                if max(im.size)>128 and k[:3]!='tp_': im=im.resize((im.width*128//max(im.size),im.height*128//max(im.size)),Image.LANCZOS)
                 al=np.array(im)[...,3].min()<250; (im if al else im.convert('RGB')).save(f'tx/{nm}.png')
+            if n=='jetpack': gc=next(c for v,_,_,_,c,_ in JC if len(v)==len(g['V']) and abs(v-g['V']).max()<1e-4); gl=gc[q][...,0].min(1)>250; add(nm,W[q][gl],g['uv'][q][gl],1); q=q[~gl]       # the lit rings shine by themselves
             add(nm,W[q],g['uv'][q],kind)
 def decode_(t):
     for f in(rd(_txd(t)),): pass
@@ -77,8 +79,9 @@ def _noop(): pass
 from txdlib import decode
 import plook
 _o=plook.textures
+YENI='D:/GTASA_Yedek/Topal_silah_kaynak/out/'; JC=__import__('jetoku').rd(YENI+'jetpack.dff')[0]
 def prop(n):
-    n=n.lower(); fr,P=C.dff(rd(n+'.dff')); t=BY[n][1] if n in BY else n; b=rd(t+'.txd'); T={x['name'].lower():(b,x) for x in _o(b)}; out=[]
+    n=n.lower(); y=__import__('os').path.exists(YENI+n+'.dff'); fr,P=C.dff(open(YENI+n+'.dff','rb').read() if y else rd(n+'.dff')); t=BY[n][1] if n in BY else n; b=open(YENI+n+'.txd','rb').read() if y else rd(t+'.txd'); T={x['name'].lower():(b,x) for x in _o(b)}; out=[]
     for f,g in P:
         if 'flash' in fr[f][0].lower(): continue
         M=fr[f][1] if fr[f][2]>=0 else np.eye(4); out.append(((np.c_[g['V'],np.ones(len(g['V']))]@M)[:,:3],g))
@@ -99,9 +102,10 @@ nx,ny=28,22
 quad((-X,-Y,0),(X,-Y,0),(-X,Y,0),'tev_zemin',(0,0,2*X/2.6,2*Y/2.6),nx,ny); solid((-X-.4,-Y-.4,-.5),(X+.4,Y+.4,0),72)
 quad((-X,Y,Z),(X,Y,Z),(-X,-Y,Z),'tev_tavan',(0,0,X,Y),14,11); solid((-X-.4,-Y-.4,Z),(X+.4,Y+.4,Z+.4))
 W_=[((-X,Y),(X,Y)),((X,Y),(X,-Y)),((X,-Y),(-X,-Y)),((-X,-Y),(-X,Y))]
+GX,GW=5.32,.60      # the way into the wardrobe room (north wall)
 DW=.62      # half width of the door opening
 for k,(a,b) in enumerate(W_):
-    L=np.hypot(b[0]-a[0],b[1]-a[1]); n=int(round(L/.5)); parts=[(0,L)] if k!=2 else [(0,X-DW),(X+DW,L)]; dr=np.array([(b[0]-a[0])/L,(b[1]-a[1])/L])
+    L=np.hypot(b[0]-a[0],b[1]-a[1]); n=int(round(L/.5)); parts=[(0,L)] if k in(1,3) else [(0,X-DW),(X+DW,L)] if k==2 else [(0,X+GX-GW),(X+GX+GW,L)]; dr=np.array([(b[0]-a[0])/L,(b[1]-a[1])/L])
     for s,e in parts:
         p=np.array(a)+dr*s; q=np.array(a)+dr*e; n=max(1,int(round((e-s)/.5)))
         quad((*p,0),(*q,0),(*p,1.05),'tev_lambri',(s/1.5,0,e/1.5,1),n,2); quad((*p,1.05),(*q,1.05),(*p,Z),'tev_duvar',(s/2.9,0,e/2.9,2.95/2.9),n,6)
@@ -110,7 +114,7 @@ for k,(a,b) in enumerate(W_):
         quad((*(p+nrm*o_),z0),(*(q+nrm*o_),z0),(*(p+nrm*o_),z1),tx,(0,0,L/4,1),int(L),1,kd)
     quad((*(p+nrm*.12),3.56),(*(q+nrm*.12),3.56),(*(p+nrm*.12),3.66),'tev_renk',uvp('vdark')*2,int(L),1); quad((*p,3.56),(*q,3.56),(*(p+nrm*.12),3.56),'tev_renk',uvp('vdark')*2,int(L),1)   # the second one faces down
     quad((*(p+nrm*.12),3.66),(*(q+nrm*.12),3.66),(*p,3.66),'tev_renk',uvp('vdark')*2,int(L),1)
-solid((-X-.4,Y,0),(X+.4,Y+.4,Z)); solid((-X-.4,-Y-.4,0),(X+.4,-Y,Z)); solid((-X-.4,-Y,0),(-X,Y,Z)); solid((X,-Y,0),(X+.4,Y,Z))
+solid((-X-.4,Y,0),(GX-GW,Y+.2,Z)); solid((GX+GW,Y,0),(X+.4,Y+.2,Z)); solid((GX-GW,Y,2.2),(GX+GW,Y+.2,Z)); solid((-X-.4,-Y-.4,0),(X+.4,-Y,Z)); solid((-X-.4,-Y,0),(-X,Y,Z)); solid((X,-Y,0),(X+.4,Y,Z))
 # door
 quad((DW,-Y,2.15),(-DW,-Y,2.15),(DW,-Y,Z),'tev_duvar',((X-DW)/2.9,0,(X+DW)/2.9,1.85/2.9),2,4); quad((DW,-Y-.08,0),(-DW,-Y-.08,0),(DW,-Y-.08,2.15),'tev_kapi',(1,0,0,1),2,4)
 for s in(-1,1): box((min(s*DW,s*(DW+.12)),-Y-.08,0),(max(s*DW,s*(DW+.12)),-Y+.06,2.27),'wood',skip='yz')
@@ -132,24 +136,24 @@ place('cj_till' if 'cj_till' in BY else 'shop_till',(2.5,3.45,1.07),180)
 # things on the counter: hearts, pills, armour
 for k,x,n,s in((4,-2.45,'health',1.6),(3,-1.72,'bodyarmour',1.4),(5,1.72,'AMMO',1.)):
     q=SG['f%d'%k]; quad((x-.31,cy0-.05,.70),(x+.31,cy0-.05,.70),(x-.31,cy0-.05,.916),'tev_tabela',((q[0]+1)/1024,(q[1]+1)/1024,(q[0]+255)/1024,(q[1]+88)/1024),kind=1)
-    if n=='AMMO': [box((x-.2+a,3.32,1.07+b),(x-.02+a,3.54,1.21+b),c,seg=.3) for a,b,c in((0,0,'gold'),(.2,0,'green'),(.1,.14,'red'))]; continue
+    if n=='AMMO': [box((x-.2+a,3.32,1.07+b),(x-.02+a,3.54,1.21+b),c,seg=.3) for a,b,c in((0,0,'gold'),(.2,0,'green'),(.1,.14,'red'))]; [quad((x-.2+a,3.318,1.07+b),(x-.02+a,3.318,1.07+b),(x-.2+a,3.318,1.21+b),'tp_mermi',(0,i*170/512+.002,1,(i+1)*170/512-.004)) for i,(a,b) in enumerate(((0,0),(.2,0),(.1,.14)))]; continue
     place(n,(x,3.42,1.07+.17*s+.06),180,s); lathe((x,3.42,1.07),[(.17,0),(.17,.04),(0,.04)],'gold',16)
 # wall with the goods
 yb=Y-.06; box((-3.3,yb-.06,1.15),(3.3,Y,2.84),'dark',skip='Y',seg=.5)
 for s in(-1,1): box((min(s*3.3,s*3.42),yb-.16,0),(max(s*3.3,s*3.42),Y,2.84),'wood',skip='Yz',seg=.5)
 box((-3.42,yb-.16,2.84),(3.42,Y,2.94),'wood',skip='Y',seg=.5); box((-3.3,yb-.20,0),(3.3,Y,.95),'wood',skip='Yz',seg=.6); box((-3.34,yb-.24,.95),(3.34,Y,1.0),'wdark',skip='Y',seg=.6); solid((-3.42,yb-.2,0),(3.42,Y,1.0),43)
 wy=yb-.085; e=np.eye(3)
-def hang(n,x,z,s,flip=0):      # a gun on the wall, seen from the side: barrel to the left or right
-    o,_,_=prop(n); V=np.concatenate([v for v,_ in o]); c=(V.min(0)+V.max(0))/2*[1,1,1]; R=rz(180) if flip else e; c=R@c; d=(V[:,1].max()-V[:,1].min())/2*s; place(n,(x-c[0]*s,wy-d-.03-c[1]*s,z-c[2]*s),0,s,R)
-hang('minigun',-2.15,2.24,1.3); hang('rocketla',0.0,2.48,1.35); hang('heatseek',0.0,1.95,1.3,1); hang('m4',2.2,2.54,1.3); hang('chnsaw',2.25,1.98,1.15,1); hang('katana',-.0,1.45,1.0) if 0 else None
+def hang(n,x,z,s,flip=0,tilt=0):      # a gun on the wall, seen from the side: barrel to the left or right
+    o,_,_=prop(n); V=np.concatenate([v for v,_ in o]); c=(V.min(0)+V.max(0))/2*[1,1,1]; R=rz(180) if flip else e; q=np.radians(tilt); R=R@np.array([[np.cos(q),0,np.sin(q)],[0,1,0],[-np.sin(q),0,np.cos(q)]]); W=V@R.T; c=(W.min(0)+W.max(0))/2; d=(V[:,1].max()-V[:,1].min())/2*s; place(n,(x-c[0]*s,wy-d-.03-c[1]*s,z-c[2]*s),0,s,R)
+hang('minigun',-2.15,2.22,1.3,0,20.9); hang('rocketla',0.0,2.48,1.35); hang('heatseek',0.0,1.95,1.3,1); hang('m4',2.2,2.54,1.3); hang('chnsaw',2.25,1.98,1.15,1); hang('katana',-.0,1.45,1.0) if 0 else None
 for k,(i,x,z) in enumerate(((0,-2.15,1.56),(1,0.,1.56),(7,2.2,1.50))):
     X0=x-.36; q=SG['f%d'%i]; quad((X0,wy-.006,z-.125),(X0+.72,wy-.006,z-.125),(X0,wy-.006,z+.125),'tev_tabela',((q[0]+1)/1024,(q[1]+1)/1024,(q[0]+255)/1024,(q[1]+88)/1024),kind=1)
 # big neon name
 CUR='cam'; quad((-2.6,Y-.10,3.06),(2.6,Y-.10,3.06),(-2.6,Y-.10,3.06+1.3*.0+.62),'tev_neon',(0,.08,1,.92),8,1,2) if 0 else None; CUR='oda'
-# jet pack in the north-west corner
-jx,jy=-5.75,4.35; lathe((jx,jy,0),[(.62,0),(.62,.34),(.56,.38),(0,.38)],'dark',24); lathe((jx,jy,0),[(.625,.10),(.625,.16)],'cbright',24,kind=1); lathe((jx,jy,2.35),[(0,.0),(.58,0),(.62,.04),(.62,.30),(0,.30)][1:],'dark',24); lathe((jx,jy,2.35),[(0,.001),(.5,.001)][::-1],'cbright',24,kind=1)
-place('jetpack',(jx,jy,1.38),200,1.25); lathe((jx,jy,.38),[(.05,0),(.05,.55)],'steel',8); q=SG['f2']; R=rz(38); c=np.array((jx,jy,0)); f=lambda x,z:c+R@np.array((x,-.645,z)); quad(f(-.3,.43-.36),f(.3,.43-.36),f(-.3,.64-.36),'tev_tabela',((q[0]+1)/1024,(q[1]+1)/1024,(q[0]+255)/1024,(q[1]+88)/1024),kind=1); solid((jx-.5,jy-.5,0),(jx+.5,jy+.5,2.65),45)
-CUR='cam'; lathe((jx,jy,.38),[(.57,0),(.57,1.97)],'cbright',24,kind=3); CUR='oda'
+# jet pack in the north-west corner: turned so that its back, the side with the name, looks into the room
+jx,jy=-5.75,4.35; lathe((jx,jy,0),[(.67,0),(.67,.34),(.61,.38),(0,.38)],'dark',24); lathe((jx,jy,0),[(.675,.10),(.675,.16)],'cbright',24,kind=1); lathe((jx,jy,2.35),[(0,.0),(.63,0),(.67,.04),(.67,.30),(0,.30)][1:],'dark',24); lathe((jx,jy,2.35),[(0,.001),(.54,.001)][::-1],'cbright',24,kind=1)
+R=rz(38); c=np.array((jx,jy,0)); q=c+R@np.array((0,.059,1.42)); place('jetpack',tuple(q),38,1.0); q=c+R@np.array((0,-.22,.38)); lathe(tuple(q),[(.045,0),(.045,.78)],'steel',8); lathe(tuple(q),[(.12,0),(.12,.03),(.05,.05)],'steel',12); q=SG['f2']; f=lambda x,z:c+R@np.array((x,-.695,z)); quad(f(-.3,.43-.36),f(.3,.43-.36),f(-.3,.64-.36),'tev_tabela',((q[0]+1)/1024,(q[1]+1)/1024,(q[0]+255)/1024,(q[1]+88)/1024),kind=1); solid((jx-.55,jy-.55,0),(jx+.55,jy+.55,2.65),45)
+CUR='cam'; lathe((jx,jy,.38),[(.62,0),(.62,1.97)],'cbright',24,kind=3); CUR='oda'
 # ================================================ dance floor, west
 dx0,dx1,dy0,dy1=-6.2,-2.6,-4.3,-.7; DZ=.12; box((dx0-.12,dy0-.12,0),(dx1+.12,dy1+.12,DZ-.02),'black',skip='z',seg=.6); n=6; st=(dx1-dx0)/n; solid((dx0-.12,dy0-.12,0),(dx1+.12,dy1+.12,DZ),45)
 for a,b in(((dx0-.125,dy0-.125),(dx1+.125,dy0-.125)),((dx1+.125,dy0-.125),(dx1+.125,dy1+.125)),((dx1+.125,dy1+.125),(dx0-.125,dy1+.125)),((dx0-.125,dy1+.125),(dx0-.125,dy0-.125))): quad((*a,.025),(*b,.025),(*a,.065),'tev_serit',(0,0,1,1),4,1,1)
@@ -221,7 +225,18 @@ CUR='oda'
 # ================================================ walls: posters, figures, records
 def poster(k,a,b,d): quad(a,b,d,'tev_poster',((k%4)/4+.001,(k//4)/2+.001,(k%4+1)/4-.001,(k//4+1)/2-.001),2,3); frame(a,b,d,.045,.05)
 pw,ph=.86,1.72
-for k,y in enumerate((-4.45,-3.1,-1.75,-.4)): poster([0,6,4,1][k],(-X+.02,y-pw/2,1.45),(-X+.02,y+pw/2,1.45),(-X+.02,y-pw/2,1.45+ph))
+# the shelf of the hidden figures: five rows (one series each), ten places a row; the figures themselves are put there by the mission add-on (figur.src.c knows FY0,FDY,FZ)
+FY0,FDY,FX,FD=-4.86,.472,-X+.17,.33; FZ=(3.02,2.46,1.90,1.34,.78); SC=('green','orange','cyan','gold','vbright')
+ya,yb_=FY0-.30,FY0+9*FDY+.30; box((-X,ya,.10),(-X+.02,yb_,3.52),'vdark',skip='xzZ',seg=.5)
+for y0,y1 in((ya-.07,ya),(yb_,yb_+.07)): box((-X,y0,0),(-X+FD+.03,y1,3.58),'wdark',skip='x',seg=.5)
+box((-X,ya,3.50),(-X+FD+.03,yb_,3.58),'wdark',skip='xyY',seg=.5); box((-X,ya,0),(-X+FD+.01,yb_,.70),'wood',skip='xyYzZ',seg=.5)
+for r_,z in enumerate(FZ):
+    box((-X,ya,z-.045),(-X+FD,yb_,z),'wood',skip='xyY',seg=.48); quad((-X+FD+.002,ya,z-.040),(-X+FD+.002,yb_,z-.040),(-X+FD+.002,ya,z-.010),'tev_renk',uvp(SC[r_])*2,10,1,1)
+    quad((-X+.03,ya,z+.505),(-X+.03,yb_,z+.505),(-X+.03,ya,z+.515),'tev_renk',uvp('white')*2,10,1,1) if z+.515<3.5 else None
+    for c_ in range(10): lathe((FX,FY0+c_*FDY,z),[(.112,0),(.112,.012),(.095,.013)],SC[r_],14); lathe((FX,FY0+c_*FDY,z),[(.095,.013),(0,.013)],'black',14)
+box((-X,ya+.55,3.60),(-X+.10,yb_-.55,3.99),'black',skip='xz',seg=.5); quad((-X+.105,ya+.60,3.625),(-X+.105,yb_-.60,3.625),(-X+.105,ya+.60,3.965),'tev_raf',(.002,.01,.998,.99),8,1,1)
+for i in range(5): y=ya+.35+i*(yb_-ya-.7)/4; quad((-X+.24,y-.10,3.495),(-X+.24,y+.10,3.495),(-X+.12,y-.10,3.495),'tev_renk',uvp('white')*2,1,1,1) if 0 else None
+solid((-X,ya-.07,0),(-X+FD+.03,yb_+.07,3.58),43)
 for k,x in enumerate((-6.05,-4.75,-3.45)): poster([2,5,7][k],(x+pw/2,-Y+.02,1.45),(x-pw/2,-Y+.02,1.45),(x+pw/2,-Y+.02,1.45+ph))
 poster(3,(-4.95+pw/2*0,Y-.02,1.45) if 0 else (-4.75-pw/2,Y-.02,1.45),(-4.75+pw/2,Y-.02,1.45),(-4.75-pw/2,Y-.02,1.45+ph))
 for k,(x,z) in enumerate(((4.15,2.75),(4.15,2.05),(4.15,1.35))):   # gold records
@@ -235,7 +250,7 @@ def fig(n,at,yaw,s,tex='tev_figur',kind=0,gold=0):
     P=Zl[n+'_P']; R=rz(yaw); U=Zl[n+'_T']
     if gold: N=(Zl[n+'_N']@R.T); U=np.stack([np.full(N.shape[:2],.5),np.clip(.5-.47*N[...,2],.02,.98)],-1)
     add(tex,P@R.T*s+np.array(at),U,kind)
-for n,x,z in(('f0',-.42,.62),('f1',.02,.62),('f3',.45,.62),('f2',-.28,1.45),('f4',.30,1.45)): fig(n,(fx+x,fy+.20,z+.035),90,.38); box((fx+x-.13,fy+.07,z),(fx+x+.13,fy+.33,z+.035),'black',skip='z')
+for n,x,z in(('f0',-.42,.62),('f1',.02,.62),('f3',.45,.62),('f2',-.28,1.45),('f4',.30,1.45)): CUR='cam'; fig(n,(fx+x,fy+.20,z+.035),90,.38); CUR='oda'; box((fx+x-.13,fy+.07,z),(fx+x+.13,fy+.33,z+.035),'black',skip='z')
 CUR='cam'; quad((fx+fw,fy+.415,.62),(fx-fw,fy+.415,.62),(fx+fw,fy+.415,2.3),'tev_renk',uvp('cbright')*2,1,1,3); CUR='oda'
 # plants and a speaker of their own
 place('nu_plant_ofc',(-6.45,5.0,0),0,1.0); place('nu_plant_ofc',(6.5,5.0,0),70,1.05); place('nu_plant_ofc',(3.9,-5.05,0),30,.8) if 0 else None; solid((-6.7,4.75,0),(-6.2,5.25,1.)); solid((6.25,4.75,0),(6.75,5.25,1.))
@@ -247,6 +262,49 @@ CUR='heykel'; fig('heykel',(0,0,0),0,1.02,'tev_altin',6,1)
 CUR='top'; lathe((0,0,0),[(.34*np.sin(np.pi*k/10),-.34*np.cos(np.pi*k/10)) for k in range(11)],None,20,'tev_top',6)
 CUR='tabela'; x,y,w,h=SG['kapi']; quad((-1.25,-.06,-.21),(1.25,-.06,-.21),(-1.25,-.06,.21),'tev_tabela',((x+1)/1024,(y+1)/1024,(x+w-1)/1024,(y+h-1)/1024),4,1,6); quad((1.25,.06,-.21),(-1.25,.06,-.21),(1.25,.06,.21),'tev_renk',uvp('vdark')*2,1,1,6)
 for a,b,d in(((-1.25,.06,-.21),(-1.25,-.06,-.21),(-1.25,.06,.21)),((1.25,-.06,-.21),(1.25,.06,-.21),(1.25,-.06,.21)),((-1.25,-.06,.21),(1.25,-.06,.21),(-1.25,.06,.21)),((-1.25,.06,-.21),(1.25,.06,-.21),(-1.25,-.06,-.21))): quad(a,b,d,'tev_renk',uvp('gold')*2,1,1,6)
+# ================================================ the wardrobe room behind the north wall
+YA,YB,XA,XB,ZA=Y+.2,10.2,1.75,8.75,3.3
+CUR='oda'
+quad((GX-GW,Y,2.2),(GX+GW,Y,2.2),(GX-GW,Y,Z),'tev_duvar',((X+GX-GW)/2.9,0,(X+GX+GW)/2.9,1.8/2.9),2,4)
+for s in(-1,1): box((min(GX+s*GW,GX+s*(GW+.12)),Y-.06,0),(max(GX+s*GW,GX+s*(GW+.12)),YA+.06,2.32),'wood',skip='z')
+box((GX-GW,Y-.06,2.2),(GX+GW,YA+.06,2.32),'wood'); quad((GX-GW,Y,.004),(GX+GW,Y,.004),(GX-GW,YA,.004),'tev_renk',uvp('wdark')*2,2,1)
+def sign2(x,y,w,h,a,b,d,kind=1): quad(a,b,d,'tev_tabel2',((x+1)/1024,(y+1)/512,(x+w-1)/1024,(y+h-1)/512),kind=kind)
+sign2(0,0,1024,150,(GX-.82,Y-.062,2.42),(GX+.82,Y-.062,2.42),(GX-.82,Y-.062,2.66)); box((GX-.86,Y-.055,2.38),(GX+.86,Y,2.70),'black',skip='Y')
+CUR='dolap'; LX_,LY_=XB-XA,YB-YA
+quad((XA,YA,0),(XB,YA,0),(XA,YB,0),'tev_zemin',(0,0,LX_/2.6,LY_/2.6),14,9); solid((XA-.2,Y,-.5),(XB+.2,YB+.2,0),72); quad((XA,YB,ZA),(XB,YB,ZA),(XA,YA,ZA),'tev_tavan',(0,0,LX_/2,LY_/2),7,5); solid((XA-.2,YA,ZA),(XB+.2,YB+.2,ZA+.3))
+for a,b,op in(((XA,YB),(XB,YB),0),((XB,YB),(XB,YA),0),((XB,YA),(XA,YA),1),((XA,YA),(XA,YB),0)):
+    L=np.hypot(b[0]-a[0],b[1]-a[1]); dr=np.array([(b[0]-a[0])/L,(b[1]-a[1])/L]); nrm=np.array([dr[1],-dr[0]])
+    for q0,q1 in([(0,L)] if not op else [(0,XB-GX-GW),(XB-GX+GW,L)]):
+        p=np.array(a)+dr*q0; q=np.array(a)+dr*q1; n=max(1,int(round((q1-q0)/.5))); quad((*p,0),(*q,0),(*p,1.05),'tev_lambri',(q0/1.5,0,q1/1.5,1),n,2); quad((*p,1.05),(*q,1.05),(*p,ZA),'tev_duvar',(q0/2.9,0,q1/2.9,(ZA-1.05)/2.9),n,5)
+    if op: p=np.array(a)+dr*(XB-GX-GW); q=np.array(a)+dr*(XB-GX+GW); quad((*p,2.2),(*q,2.2),(*p,ZA),'tev_duvar',(0,0,.41,.38),2,2)
+    p,q=np.array(a),np.array(b); quad((*(p+nrm*.08),3.02),(*(q+nrm*.08),3.02),(*(p+nrm*.08),3.10),'tev_serit',(0,0,L/4,1),int(L),1,1); quad((*(p+nrm*.10),2.94),(*(q+nrm*.10),2.94),(*(p+nrm*.10),3.02),'tev_renk',uvp('vdark')*2,int(L),1); quad((*(p+nrm*.10),3.02),(*(q+nrm*.10),3.02),(*p,3.02),'tev_renk',uvp('vdark')*2,int(L),1); quad((*p,2.94),(*q,2.94),(*(p+nrm*.10),2.94),'tev_renk',uvp('vdark')*2,int(L),1)
+solid((XA-.3,YA,0),(XA,YB,ZA)); solid((XB,YA,0),(XB+.3,YB,ZA)); solid((XA-.3,YB,0),(XB+.3,YB+.3,ZA))
+for x in(3.4,7.1): box((x-.62,7.3-.32,ZA-.05),(x+.62,7.3+.32,ZA),'dark',skip='Z'); quad((x-.55,7.3+.25,ZA-.055),(x+.55,7.3+.25,ZA-.055),(x-.55,7.3-.25,ZA-.055),'tev_renk',uvp('white')*2,2,1,1)
+PY0,PH=8.72,.18; box((XA,PY0,0),(XB,YB,PH),'vdark',skip='zYxX',seg=.5); quad((XA,PY0-.006,.10),(XB,PY0-.006,.10),(XA,PY0-.006,.15),'tev_serit',(0,0,2,1),10,1,1); solid((XA,PY0,0),(XB,YB,PH),43)
+Mz=np.load('kman_lo.npz')
+def man(k,at,yaw):
+    for s in('shirt','head','legs','hair','arms'):
+        n=f'{k}_{s}'
+        if n+'_P' in Mz.files: add('tev_manken',Mz[n+'_P'][...,[1,0,2]]@rz(yaw).T+np.array(at),Mz[n+'_T'])
+MX=[2.65+1.30*k for k in range(5)]; MY=9.42; FC=['green','orange','cbright','vbright','gbright']
+for k,x in enumerate(MX):
+    lathe((x,MY,PH),[(.46,0),(.46,.05),(.43,.07),(0,.07)],'black',28); lathe((x,MY,PH),[(.462,.012),(.462,.034)],FC[k],28,kind=1); man(k+1,(x,MY,PH+.07),-90); solid((x-.32,MY-.28,PH),(x+.32,MY+.28,2.1),43)
+    box((x-.56,YB-.05,.55),(x+.56,YB,2.78),'grey',skip='Y',seg=.5)
+    for s in(-1,1): quad((x+s*.56-.022,YB-.056,.55),(x+s*.56+.022,YB-.056,.55),(x+s*.56-.022,YB-.056,2.78),'tev_renk',uvp(FC[k])*2,1,3,1)
+    quad((x-.56,YB-.056,2.756),(x+.56,YB-.056,2.756),(x-.56,YB-.056,2.80),'tev_renk',uvp(FC[k])*2,2,1,1); sign2(k*205,154,204,150,(x-.25,PY0-.012,.0+.22),(x+.25,PY0-.012,.22),(x-.25,PY0-.012,.22+.37)) ; box((x-.27,PY0-.008,.20),(x+.27,PY0+.03,.61),'black',skip='z')
+# rail with shirts on the west wall
+rx=XA+.42; box((rx-.02,6.05,1.92),(rx+.02,8.35,1.96),'steel',seg=.6); [box((rx-.02,y,0),(rx+.02,y+.04,1.92),'steel',skip='z') for y in(6.05,8.31)]; [box((rx-.26,y,0),(rx+.26,y+.04,.05),'steel') for y in(6.05,8.31)]; solid((XA,6.0,0),(rx+.36,8.4,1.96),43)
+for k in range(9):
+    V=Mz[f'r{k%5+1}_shirt_P'][...,[1,0,2]].copy(); f=np.abs(V[...,1]); V[...,1]=np.sign(V[...,1])*np.minimum(f,.21)+np.sign(V[...,1])*np.clip(f-.21,0,1)*.12; V[...,0]*=.34; add('tev_manken',V@rz(90+[-4,5,-2,3,6,-5,2,-3,4][k]).T*[.92,1,1]+np.array((rx,6.32+k*.225,1.40)),Mz[f'r{k%5+1}_shirt_T']); box((rx-.008,6.32+k*.225-.006,1.86),(rx+.008,6.32+k*.225+.006,1.95),'grey',skip='zZ')
+# shelves with shoe boxes on the east wall
+sx=XB-.42; box((sx,6.0,0),(XB,6.05,2.2),'wood',skip='X',seg=.5); box((sx,8.35,0),(XB,8.40,2.2),'wood',skip='X',seg=.5); box((XB-.03,6.05,0),(XB,8.35,2.2),'vdark',skip='X',seg=.5); [box((sx,6.05,z),(XB-.03,8.35,z+.04),'wood',skip='X',seg=.5) for z in(.08,.60,1.12,1.64,2.16)]; solid((sx,6.0,0),(XB,8.4,2.2),43); rg=np.random.default_rng(5); BC=['violet','cyan','orange','white','red','green','gold','vbright','lgrey']
+for z in(.12,.64,1.16,1.68):
+    y=6.14
+    while y<8.05:
+        w=.30+.06*rg.random(); h=.13+.03*rg.random(); n=1+int(rg.random()*2.6); [box((sx+.05,y,z+q*h),(XB-.05,y+w,z+q*h+h-.022),BC[rg.integers(9)],skip='Xz') or box((sx+.04,y-.006,z+q*h+h-.045),(XB-.05,y+w+.006,z+q*h+h-.012),'white' if rg.random()<.4 else 'dark',skip='Xz') for q in range(n)]; y+=w+.05
+# seat and rug
+disc((5.25,7.25,.010),1.15,'tev_hali',seg=32,rings=3)
+CUR='kilit'; quad((-GW,-.02,0),(GW,-.02,0),(-GW,-.02,2.2),'tev_kapi',(0,0,1,1),2,4,6); quad((GW,.02,0),(-GW,.02,0),(GW,.02,2.2),'tev_kapi',(0,0,1,1),2,4,6); sign2(0,308,512,200,(-.42,-.034,1.25),(.42,-.034,1.25),(-.42,-.034,1.58),6); CUR='oda'
 # ================================================ out
 o={}; keys=[]; tot={}
 for i,((m,t,k),L) in enumerate(G3.items()):

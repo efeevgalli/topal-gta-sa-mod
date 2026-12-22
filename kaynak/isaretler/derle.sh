@@ -1,0 +1,1 @@
+rm -f TopalIsaret.asi; cmd //c ".\\b.bat cl /nologo /W3 /O2 /MT /D_CRT_SECURE_NO_WARNINGS /LD TopalIsaret.c /Fe:TopalIsaret.asi /link user32.lib kernel32.lib /SUBSYSTEM:WINDOWS,5.01" 2>&1 | grep -E "error|warning"; ls -la TopalIsaret.asi | awk '{print $5}'

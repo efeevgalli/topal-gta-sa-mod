@@ -33,7 +33,7 @@ for i in range(34): add('Ölünce: renk gider, gözler kapanır',0,None,True,'ye
 for i in range(34): add('Yakalanınca: bezgin bakış, mavi çerçeve',.6,None,False,'yakalandi',BU)
 pal=Image.new('RGB',(680*3,420*2)); 
 for k,i in enumerate((2,63,100,170,200,230)): pal.paste(T[i],(k%3*680,k//3*420))
-D='MASAUSTU/topal/'; pal.save('z.png'); q=pal.quantize(255,method=Image.MEDIANCUT); G=[t.quantize(palette=q,dither=Image.Dither.FLOYDSTEINBERG if False else Image.Dither.NONE) for t in T]; G[0].save(D+'topal_portre_onizleme.gif',save_all=True,append_images=G[1:],duration=50,loop=0,optimize=False)
+D='KULLANICI/Desktop/topal/'; pal.save('z.png'); q=pal.quantize(255,method=Image.MEDIANCUT); G=[t.quantize(palette=q,dither=Image.Dither.FLOYDSTEINBERG if False else Image.Dither.NONE) for t in T]; G[0].save(D+'topal_portre_onizleme.gif',save_all=True,append_images=G[1:],duration=50,loop=0,optimize=False)
 S=Image.new('RGB',(6*330+30,430),(22,14,36)); d=ImageDraw.Draw(S)
 for k,(t,a) in enumerate((('Normal',('normal',NRM)),('Göz kırpma',('kapali',NRM)),('Hasar',('aci',NRM)),('Polis',('gergin',P1,False,0,P1)),('Ölünce',('yenildi',GR)),('Yakalanınca',('yakalandi',BU)))):
     hi=Image.new('RGBA',(u(2*R),u(2*R))); im=FC[a[0]]; im=tint(im,*P1,.42) if k==3 else im; real(hi,R,R,60,im,*a[1]); hi=ring(hi,*P1) if k==3 else hi; hi=hi.resize((330,330),Image.LANCZOS); S.paste(hi,(15+k*330,20),hi); d.text((180+k*330,385),t,font=ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf',36),fill=(235,228,250),anchor='mm')

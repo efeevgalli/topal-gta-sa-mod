@@ -3,7 +3,7 @@
 import sys,os,numpy as np,cv2; H=os.path.dirname(os.path.abspath(__file__)); S='CALISMA/'; sys.path[:0]=[S+'city',S+'ui',S]
 from PIL import Image,ImageDraw,ImageFilter,ImageChops,ImageEnhance
 from kit import T,tmask,vgrad,noise,grow,grad,CYAN,VIO,PUR
-D='MASAUSTU/topal/'; O=H+'/tx/'; GOLD=(255,196,70); INK=(16,10,28); WH=(255,255,255)
+D='KULLANICI/Desktop/topal/'; O=H+'/tx/'; GOLD=(255,196,70); INK=(16,10,28); WH=(255,255,255)
 def save(n,im): im.save(O+n+'.png'); return im
 def arr(a): return Image.fromarray(np.clip(a,0,255).astype('u1'))
 def glow(im,m,c,r,k=1.):
@@ -73,6 +73,14 @@ def signs():
     for k,(a,b) in enumerate([('MİNİGUN','75'),('ROKETATAR','60'),('JETPACK','100'),('ZIRH','100'),('CAN','60'),('CEPHANE','15'),('ARAÇ','50'),('USTALIK','90')]):
         p=Image.new('RGB',(256,89),(18,10,34)); T(p,(10,8,246,46),a,'impact.ttf',c=WH); T(p,(20,50,236,82),b+' PUAN','impact.ttf',c=GOLD); ImageDraw.Draw(p).rectangle([2,2,253,86],outline=VIO,width=3); x,y=k%4*256,846+k//4*89; im.paste(p,(x,y)); R['f%d'%k]=(x,y,256,89)
     save('tev_tabela',im); import json; json.dump(R,open(H+'/signs.json','w'))
+def signs2():
+    """signs of the wardrobe room, 1024 x 512"""
+    im=Image.new('RGB',(1024,512),(12,6,24)); L=[('GROVE','KAPÜŞONLUSU',150,(90,220,120)),('ADANA','FORMASI',180,(255,150,60)),('SULTAN','PİLOTU',230,CYAN),('GECE','TAKIMI',270,VIO),('MASKELİ','EFSANE',350,GOLD)]
+    p=Image.new('RGB',(1024,150),(20,10,40)); p=neon(p,'GARDIROP',(40,28,984,122),'impact.ttf',VIO); ImageDraw.Draw(p).rectangle([3,3,1020,146],outline=tuple(VIO),width=3); im.paste(p,(0,0))
+    for k,(a,b,c,f) in enumerate(L):
+        p=Image.new('RGB',(204,150),(18,10,34)); T(p,(10,8,194,50),a,'impact.ttf',c=WH); T(p,(10,54,194,92),b,'impact.ttf',c=f); T(p,(24,102,180,138),str(c)+' PUAN','impact.ttf',c=GOLD); ImageDraw.Draw(p).rectangle([2,2,201,147],outline=tuple(f),width=3); im.paste(p,(k*205,154))
+    p=Image.new('RGB',(512,200),(26,8,16)); T(p,(40,22,472,100),'KİLİTLİ','impact.ttf',c=(255,80,90)); T(p,(40,112,472,146),'BODY HARVEST GÖREVİNDEN','impact.ttf',c=WH); T(p,(120,152,392,184),'SONRA AÇILIR','impact.ttf',c=WH); ImageDraw.Draw(p).rectangle([4,4,507,195],outline=(255,80,90),width=5); im.paste(p,(0,308))
+    p=Image.new('RGB',(512,200),(20,10,40)); T(p,(30,40,482,150),'topal','gta',c='cv'); im.paste(p,(512,308)); save('tev_tabel2',im)
 def neonsign():
     """the big TOPAL on the back wall: drawn over black, the dark part is see-through"""
     im=Image.new('RGB',(1024,256),(0,0,0)); m=Image.new('RGB',(1024,256)); T(m,(90,46,934,210),'topal','gta',c=WH); m=m.convert('L'); out=ImageChops.subtract(grow(m,9),grow(m,3)); g=np.array(grad((1024,256),CYAN,VIO)).astype('f4')
