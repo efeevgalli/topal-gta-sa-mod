@@ -57,7 +57,10 @@ for mid in(14476,14471):
         if not len(P): continue
         if tx=='kit_windo_12': U=U.copy(); U[...,0]/=2; kind=5
         if tx=='ah_bantisto': P[...,2]=1013.772; A_,B_,D_=[np.array(v) for v in((2491.83,-1697.01),(2495.81,-1696.65),(2492.27,-1701.91))]; M_=np.linalg.inv(np.c_[B_-A_,D_-A_]); U=((P[...,:2]-A_)@M_.T)*.96+.02
-        P0=P; P,U=split(P,U,.6)
+        P0=P; P,U=split(P,U,.45)
+        if tx in('wall1','wall3'):
+            N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); N/=np.linalg.norm(N,axis=1).clip(1e-9)[:,None]; k=abs(N[:,2])>.25; add('cji_duvar',P[k],boxuv(P[k],2.4)); P,U=P[~k],U[~k]
+            if not len(P): continue
         if tx=='ah_cheapredcarpet':      # stairs: wooden steps, white fronts with a line of light
             c_=P.mean(1); st=(c_[:,0]>2497.4)&(c_[:,2]<1017.335); N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); N/=np.linalg.norm(N,axis=1)[:,None]; up=st&(N[:,2]>.6); fr=st&~up; add('cji_ceviz',P[up],boxuv(P[up],1.6)); add('cji_tavan',P[fr],boxuv(P[fr],2.))
             N0=np.cross(P0[:,1]-P0[:,0],P0[:,2]-P0[:,0]); N0/=np.linalg.norm(N0,axis=1)[:,None]; c0=P0.mean(1); f0=(c0[:,0]>2497.4)&(c0[:,2]<1017.335)&(N0[:,2]<=.6)
@@ -135,7 +138,7 @@ with part('esya',(0,0,0)):
 def chair():         # looks to +y
     legs(-.19,.19,-.19,.19,.44,.014); cushion(-.23,.23,-.22,.24,.43,.50,c='violet',r=.03); cushion(-.22,.22,-.25,-.19,.52,.90,c='violet',r=.025); [bx(x-.014,x+.014,-.235,-.205,.44,.60,c='dark') for x in(-.17,.17)]
 with part('esya',(2492.675,-1703.03,F),6): bx(-1.14,1.14,-.66,.66,.77,.82,tex=CV); [bx(x-.03,x+.03,-.5,.5,0,.04,c='dark') for x in(-.85,.85)]; [bx(x-.03,x+.03,y-.03,y+.03,.04,.77,c='dark',skip='TB') for x in(-.85,.85) for y in(-.4,.4)]; bx(-.45,.45,-.12,.12,.82,.825,c='vdark'); lathe((.12,0,.825),[(.05,0),(.09,.07),(.05,.20),(.06,.24)],'cyan',12)
-for x,y,a in((2493.17,-1704.02,4),(2492.33,-1704.07,-3),(2491.41,-1702.03,-80)):
+for x,y,a in SAN:
     with part('esya',(x,y,F),a): chair()
 rp=np.random.default_rng(3)
 def plant(h,n,r):

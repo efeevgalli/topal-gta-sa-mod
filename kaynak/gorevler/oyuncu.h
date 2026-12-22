@@ -13,6 +13,7 @@ static int yeni(const BEAT* b){
     if(!b){ if(CH.gate>=0&&CH.i<gates[CH.gate].n){ const BEAT* n=mb+gates[CH.gate].beat+CH.i; if(n->cond==C_DRIVE&&(g.kind<1||g.kind>3)) vehicle(1); if(n->cond==C_FLY) vehicle(5); if(n->cond==C_FOOT||n->type==T_THUGS) vehicle(0); cv[0]=cv[1]=0; g.hp=100; } return 0; }
     t=b->type; if(!SCENE(t)) return 0; if(player==2){ if(rnd(500)==0) hit(1+rnd(ne),500); if(rnd(300)==0) vehicle(g.kind?0:1); }
     if(foot_()&&(t==T_DINLE||t==T_FOTO||t==T_SIZ||t==T_TASI||t==T_KUR||t==T_SAVUN||t==T_KORU||t==T_YAYA||t==T_SORGU||t==T_BUL||t==T_GOLGE||t==T_REIS)){ vehicle(0); return 1; }
+    if(t==T_KILIT&&b->z!=0&&Z.go>0&&Z.go<3&&player!=2){ if(!g.kind&&d2(T.ox,T.oy)>120) vehicle(1); if(g.kind&&d2(T.ox,T.oy)<15) vehicle(0); if(g.kind) to_(T.ox,T.oy,12); else mv(T.ox,T.oy,3); return 1; }
     if(T.b->cond==C_ANY&&Z.go==1){ if(!g.kind&&d2(T.ox,T.oy)>120) vehicle(1); to_(T.ox,T.oy,6); return 1; }
     switch(t){
         case T_ARA: case T_SORU: case T_KONUS: if(t==T_KONUS&&T.st>=2){ if(Z.n) hit(Z.p->h,rnd(12)); return 1; } if(t==T_ARA){ if(!P.on){ press_(&g.pt,30); return 1; } if(T.st==1){ if(P.gm==GM_GELEN) press_(&g.pok,20); else if(P.gm==GM_LISTE){ if(Z.sel==Z.pos) press_(&g.pok,12); else press_(&g.pd,8); } else if((int)strlen(Z.dial)<4){ if((g.now/33)%8==0) g.dig=Z.num[strlen(Z.dial)]-'0'; } else press_(&g.pok,10); return 1; } } say_(); if(t==T_ARA&&g.kind) mv(g.x+99,g.y+30,12); return 1;

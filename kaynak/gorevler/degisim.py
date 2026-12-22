@@ -10,7 +10,9 @@ def Z(key,*adim,at=None,post=0,to=None):
     return dict(key=key if isinstance(key,tuple) else (key,),adim=list(adim),at=at,post=post,to=to)
 def S(typ,L,a=0,b=0,c=0,z=0.,h=0.,yer=None,t=0,dlg='',boss=''):
     who,msg,text,win,lose,gift=(list(L)+['']*6)[:6]; x=y=0.
-    if isinstance(yer,tuple): x,y=yer
+    if isinstance(yer,tuple):
+        x,y=yer[:2]
+        if len(yer)==4: z,h=yer[2:]                    # a real door: exact place and the way the player looks
     elif yer: h=float(yer)
     return dict(typ=typ,who=who,msg=msg,text=text,win=win,lose=lose,gift=gift,a=a,b=b,c=c,x=float(x),y=float(y),z=float(z),h=float(h),t=t,dlg=dlg,boss=boss)
 # ---- the kinds. L = who, line, task, when won, when lost, gift. yer: metres down the road, (x,y), or nothing = right here
@@ -222,7 +224,7 @@ D(11,arac={412:566})
 D(12,Z('INT2_O',
   ATLAT(566,102,'Ryder','Arkamızda Ballas var, onları evime götüremeyiz!','Peşindeki Ballas arabasını atlat: aranı iyice aç.','Kimse kalmadı.','Hâlâ arkamızdalar!'),
   SORU('ryder_anahtar','Ryder','Bir saniye... Cebim boş.','Ryder\'ı dinle ve 1, 2, 3 tuşlarıyla yanıt ver.'),
-  KILIT(3,140,'Ryder','Komşunun garajında yedek anahtar var. Sessizce aç!','İşaretli yere git ve garajın kilidini aç: çubuk yeşildeyken Enter.','Anahtar bulundu, şimdi eve.','Kilit takıldı, baştan!'),to=(2473,-1692)))
+  KILIT(3,(2459.4,-1690.9,12.6,180),'Ryder','Ben arabadan sokağı gözlüyorum. Kapı sende!','Ryder\'ın evine git, kapıya yürü ve kilidi aç: çubuk yeşildeyken Enter.','Kapı açıldı! Arabaya dön ve Ryder\'ı evine bırak.','Kilit takıldı, baştan!'),to=(2473,-1692)))
 D(13,Z('HOOD3_B',
   KONUS('sweet_boya',105,200,0,'Sweet','Boyamız bitiyor. Bizim çocuk saklamış, güvenini kazan.','İşaretli yerdeki Grove üyesiyle konuş ve boyayı iste.','Boyalar arka tarafta.','Çocuk seni tanımadı.'),
   TASI(KOLI,3,None,'Sweet','Kutuları arabanın yanına taşı, ben motoru sıcak tutarım.','3 boya kutusunu tek tek al ve kırmızı işarete bırak.','Boyalar tamam.','Kutular ortada kaldı!'),

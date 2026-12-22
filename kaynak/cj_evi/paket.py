@@ -2,6 +2,7 @@
 """writes the mod folder of the new house and reads everything back"""
 import sys,os,json,pickle,shutil,re; _s=open('../evf/pack.py',encoding='utf8').read(); exec(_s[:_s.index("if __name__=='__main__'")].replace("z=np.load('final.npz'); K=[str(k).split('|') for k in z['keys']]","").replace("sys.path","sys.path"))
 import sahne as SA; from sahne import YER,rot,IDE; from kes import *
+from kes import SAN; LI=0xCC
 OUT='paket/Topal CJ Evi/'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'data/maps/topal'); os.makedirs(OUT+'stream')
 AT=np.array([2494.5,-1700.,14.]); PL=Image.open('tx/cje_renk.png').convert('RGB')
 def load(n): z=np.load(n+'_son.npz'); K=[str(k).split('|') for k in z['keys']]; return z,K
@@ -42,7 +43,7 @@ def colm(name,mid,V,F,boxes,bounds=None,pad=0):
     if nf: h+=vb+b''.join(struct.pack('<HHHBB',*f) for f in F)
     h+=b'\0'*(-len(h)%4); return b'COL2'+struct.pack('<I',len(h))+h
 def mesh(T,ma,li):
-    q=np.round(np.asarray(T).reshape(-1,3)*128).astype('i4'); u,inv=np.unique(q,axis=0,return_inverse=True); inv=inv.ravel().reshape(-1,3); F=[(*t,int(m),int(l)) for t,m,l in zip(inv,ma,li) if len(set(t))==3]; return u/128.,F
+    q=np.round(np.asarray(T).reshape(-1,3)*128).astype('i4'); u,inv=np.unique(q,axis=0,return_inverse=True); inv=inv.ravel().reshape(-1,3); F=[(*t,int(m),int(l)) for t,m,l in zip(inv,ma,li) if len(set(t))==3 and np.abs(np.cross(u[t[1]]-u[t[0]],u[t[2]]-u[t[0]])).max()>0]; return u/128.,F
 J=json.load(open('evcol.json')); T=[]; ma=[]
 for p,s in J['face']:
     p=np.array(p)-AT
@@ -63,14 +64,30 @@ def room(mid):
     def f(c):
         a=[a for a in YER if a[2]==mid][0]; R=rot(a[5]); P=np.array(a[4]); T=(c['V']@R.T+P)[np.array([x[:3] for x in c['F']])]; m=np.array([x[3] for x in c['F']]); print(c['name'],'faces',len(T),end=' '); lo=((GEC[0][0],GEC[0][1],1013.80),GEC[1])
         for q in(lo,SRV): T,t=cut(T,q); m=m[t]
+        if mid==14476:
+            for x0,x1,y0,y1,z0,z1 in((2490.9,2494.05,-1693.97,-1693.68,1013.9,1016.9),(2490.22,2490.55,-1704.35,-1700.9,1017.5,1020.8)): k=~((T[...,0]>x0)&(T[...,0]<x1)&(T[...,1]>y0)&(T[...,1]<y1)&(T[...,2]>z0)&(T[...,2]<z1)).all(1); print('window',int((~k).sum()),end=' '); T,m=T[k],m[k]
         T=list(T); m=list(m)
         def add4(p,s=0): p=np.array(p,'f8'); T.extend([p[[0,1,2]],p[[0,2,3]],p[[2,1,0]],p[[3,2,0]]]); m.extend([s]*4)
         if mid==14476:
             y0,y1,F0,H,ZT=-1705.26,-1704.94,1013.75,1014.86,1016.60
             add4([(2492.0,y0-.14,H),(2494.62,y0-.14,H),(2494.62,y1+.10,H),(2492.0,y1+.10,H)]); add4([(2494.61,y0,F0),(2494.61,y1,F0),(2494.61,y1,H),(2494.61,y0,H)]); add4([(2496.98,y0,F0),(2496.98,y1,F0),(2496.98,y1,ZT),(2496.98,y0,ZT)]); add4([(2492.05,y0,ZT),(2497.,y0,ZT),(2497.,y1,ZT),(2492.05,y1,ZT)]); add4([(2492.05,y0,H),(2492.05,y1,H),(2492.05,y1,ZT),(2492.05,y0,ZT)]); add4([(2494.56,y1,H),(2494.64,y1,H),(2494.64,y1,ZT),(2494.56,y1,ZT)]); add4([(2494.56,y0,H),(2494.64,y0,H),(2494.64,y0,ZT),(2494.56,y0,ZT)]); add4([(2494.5,y0-.05,F0),(2497.05,y0-.05,F0),(2497.05,y1+.1,F0),(2494.5,y1+.1,F0)])
-        T=(np.array(T)-P)@R; V,F=mesh(T,m,[0xAA]*len(T)); print('->',len(F)); return colm(c['name'],c['id'],V,F,[],(np.minimum(c['lo'],V.min(0)),np.maximum(c['hi'],V.max(0)),c['c'],c['r']+.2))
+        T=(np.array(T)-P)@R; V,F=mesh(T,m,[LI]*len(T)); print('->',len(F)); return colm(c['name'],c['id'],V,F,[],(np.minimum(c['lo'],V.min(0)),np.maximum(c['hi'],V.max(0)),c['c'],c['r']+.2))
     return f
-redo('int_la_2.col',{'carlscrap':room(14476),'carls_moms_kit2':room(14471)})
+def turned(at,deg,b): x0,x1,y0,y1,z0,z1=b; r=np.radians(deg); R=np.array([[np.cos(r),-np.sin(r)],[np.sin(r),np.cos(r)]]); q=np.array([(x0,y0),(x1,y0),(x1,y1),(x0,y1)])@R.T+np.array(at[:2]); return np.array([(*p,1013.75+z) for z in(z0,z1) for p in q])
+MOB=[((2491.10,-1694.43),45,(-.62,.62,-.22,.22,0,1.27)),((0,0),0,(2497.42,2498.40,-1697.85,-1695.22,0,.93)),((2492.675,-1703.03),6,(-1.14,1.14,-.66,.66,0,.82)),((2497.65,-1704.35),0,(-.22,.22,-.22,.22,0,1.3)),((2493.05,-1712.02),0,(-.22,.22,-.22,.22,0,1.2))]+[((x,y),a,(-.23,.23,-.25,.24,0,.90)) for x,y,a in SAN]
+def esya(c):
+    a=[a for a in YER if a[2]==14477][0]; R=rot(a[5]); P=np.array(a[4]); T=[]
+    W=(c['V']@R.T+P)[np.array([x[:3] for x in c['F']])]; q=np.round(W.reshape(-1,3),2); _,i=np.unique(q,axis=0,return_inverse=True); i=i.ravel().reshape(-1,3); p=list(range(i.max()+1))
+    def f(x):
+        while p[x]!=x: x=p[x]
+        return x
+    for u,v,w in i: p[f(u)]=f(v); p[f(v)]=f(w)
+    r=np.array([f(x) for x in i[:,0]]); KEEP=[t for k in np.unique(r) if (r==k).sum()==22 for t in W[r==k]]; assert len(KEEP)==66; T+=KEEP      # sofa and both armchairs stay
+    for at,d,b in MOB+[((2493.115,-1697.22),5,(-.56,.56,-.98,.98,0,.53))]:
+        q=turned(at,d,b)
+        for f in((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)): T+=[q[[f[0],f[1],f[2]]],q[[f[0],f[2],f[3]]]]
+    T=(np.array(T)-P)@R; V,F=mesh(T,[0]*len(T),[LI]*len(T)); print(c['name'],len(c['F']),'->',len(F)); return colm(c['name'],c['id'],V,F,[],(np.minimum(c['lo'],V.min(0)),np.maximum(c['hi'],V.max(0)),c['c'],c['r']+.2))
+redo('int_la_2.col',{'carlscrap':room(14476),'carls_moms_kit2':room(14471),'carlsbits':esya})
 def ipl(fn,ch):
     b=bytearray(rd(fn)); o=struct.unpack_from('<I',b,28)[0]
     for i,(old,new) in ch.items(): p=o+40*i+28; assert struct.unpack_from('<I',b,p)[0]==old,(fn,i); struct.pack_into('<I',b,p,new)

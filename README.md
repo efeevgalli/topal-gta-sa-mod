@@ -149,7 +149,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-bcde2069ab1c25cb5890c534612bd6fd7d608e8856a1a873cbda74cbdfbd5afb  Topal_Mod_Kurulum.exe
-4dd036e40adab381bc6b077765244faf7b3f511154706822b513b3c2d78dced0  Topal_Mod_Kurulumsuz.zip
+6c7ae23e7c662fd2480505571a022f4ab7f200e4a47f13e419ff6afd55ec8ac0  Topal_Mod_Kurulum.exe
+c1c31d812cd8740233de23e2c5915e14490ebd059415378fd56c3fc9438f829f  Topal_Mod_Kurulumsuz.zip
 ```
 </details>

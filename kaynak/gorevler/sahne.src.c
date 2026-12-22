@@ -48,10 +48,11 @@ static void zend(int res){                                                  /* g
     for(i=0;i<Z.no;i++) odel(Z.o+i); if(Z.held){ op(0x687,"i",g.ped); if(Z.wp) op(0x1B9,"ii",g.ped,Z.wp); } if(Z.an){ const char* a_=Z.an; Z.an=0; if(strcmp(a_,"DANCING")) op(0x4EF,"s",a_); else anim_off(a_); } for(i=0;i<Z.nm;i++) tfree(Z.mod[i]); memset(&Z,0,sizeof Z); }
 static int late(int ms){ if(g.now-Z.ts>(unsigned)ms){ finish(3); return 1; } return 0; }
 /* ---- the way to the place of a scene: 1 when the player is there (and has left the car when it is played on foot) ------------------------------------------ */
+#define TAM(b) ((b)->type==T_KILIT&&(b)->z!=0)                              /* a real door: its exact place, on foot */
 static int zgo(float rad,int foot){
-    const BEAT* b=T.b; float x,y,z,h,r; int i; static const float K[4]={1,.75f,1.3f,.55f}; if(Z.go==3) return 1; T.run=g.now;
+    const BEAT* b=T.b; float x,y,z,h,r; int i,tam=TAM(b); static const float K[4]={1,.75f,1.3f,.55f}; if(Z.go==3) return 1; T.run=g.now;
     if(Z.go==0){
-        if(ZK.on){ T.ox=ZK.x; T.oy=ZK.y; T.oz=ZK.z; T.oh=ZK.h; T.airb=1; } else if(b->x||b->y){ T.ox=b->x; T.oy=b->y; T.oz=g.z; T.airb=0; }
+        if(ZK.on){ T.ox=ZK.x; T.oy=ZK.y; T.oz=ZK.z; T.oh=ZK.h; T.airb=1; } else if(tam){ T.ox=b->x; T.oy=b->y; T.oz=b->z; T.oh=b->h; T.airb=1; } else if(b->x||b->y){ T.ox=b->x; T.oy=b->y; T.oz=g.z; T.airb=0; }
         else if(b->h>0){ if(g.now<T.s2) return 0; T.s2=g.now+400; if(!ahead(b->h*K[T.n++&3],&x,&y,&z,&h)){ if(g.now-T.t0>15000) finish(3); return 0; } T.ox=x; T.oy=y; T.oz=z; T.oh=h; T.airb=1; }
         else { T.ox=g.x; T.oy=g.y; T.oz=g.z-1; T.oh=atan2f(g.hy,g.hx)*57.29578f-90; Z.go=2; }
         if(!Z.go){ Z.go=1; Z.r0=d2(T.ox,T.oy)+1; blipat(T.ox,T.oy,T.oz); } T.n=0; }
@@ -60,8 +61,10 @@ static int zgo(float rad,int foot){
         if(!T.airb&&r<90){ T.airb=1; if(node(T.ox,T.oy,g.z,&x,&y,&z,&h)&&fabsf(x-T.ox)<28&&fabsf(y-T.oy)<28){ T.ox=x; T.oy=y; T.oz=z; T.oh=h; unblip(&T.blip); blipat(x,y,z); } else { float gz=0; op(0x2CE,"fffF",T.ox,T.oy,g.z+4,&gz); T.oz=fabsf(gz-g.z)<8?gz:g.z-1; } }
         if(r>Z.r0+420&&!(b->x||b->y)&&!ZK.on){ unblip(&T.blip); Z.go=0; return 0; }
         if(r<230) mark(0,T.ox,T.oy,T.oz,g.kind?3.6f:1.6f); show(Z.r0-r,Z.r0,8);
-        if(r<(g.kind?rad:rad*.5f)&&fabsf(g.z-T.oz)<9&&g.spd<9) T.fx+=g.dt; else T.fx=0; if(T.fx<.35f) return 0; Z.go=2; unblip(&T.blip); ZK.on=1; ZK.x=T.ox; ZK.y=T.oy; ZK.z=T.oz; ZK.h=T.oh; sound(1058); }
-    if(foot&&(g.kind||g.jet)){ if(!Z.told){ Z.told=1; nq=0; sub("İPUCU","Araçtan in, buradan sonrası yaya.",0); } if(r>60){ Z.go=0; Z.told=0; } show(0,1,4); return 0; }
+        if(r<(tam?g.kind?17.f:1.9f:g.kind?rad:rad*.5f)&&fabsf(g.z-T.oz)<9&&g.spd<9) T.fx+=g.dt; else T.fx=0; if(T.fx<.35f) return 0; Z.go=2; unblip(&T.blip); ZK.on=1; ZK.x=T.ox; ZK.y=T.oy; ZK.z=T.oz; ZK.h=T.oh; sound(1058); }
+    if(tam&&!g.kind&&!g.jet&&r>1.9f){ if(!T.blip) blipat(T.ox,T.oy,T.oz); mark(0,T.ox,T.oy,T.oz,1.2f); show(0,1,4); if(r>60){ unblip(&T.blip); Z.go=0; } return 0; }
+    if((foot||tam)&&(g.kind||g.jet)){ if(!Z.told){ Z.told=1; nq=0; sub("İPUCU","Araçtan in, buradan sonrası yaya.",0); } if(r>60){ Z.go=0; Z.told=0; } show(0,1,4); return 0; }
+    if(tam){ unblip(&T.blip); op(0x173,"if",g.ped,T.oh); }
     Z.go=3; Z.ts=g.now; T.run=g.now; for(i=0;i<Z.ns;i++); Z.sx[0]=T.ox; Z.sy[0]=T.oy; Z.ns=1; return 1; }
 /* ---- talking: the other side says something, the player picks one of three ways to answer ---------------------------------------------------------------------- */
 #define SEC_MS 11000u
