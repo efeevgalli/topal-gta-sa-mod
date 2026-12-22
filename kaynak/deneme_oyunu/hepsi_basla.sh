@@ -1,0 +1,2 @@
+cd CALISMA/oyun; export PYTHONUTF8=1
+for k in "$@"; do timeout 75 python basla.py $k > son_basla.txt 2>&1; r=$?; if [ $r != 0 ] || grep -q "STOPPED\|GONE\|no end" son_basla.txt; then echo "## $k restart (exit $r) $(tail -1 son_basla.txt | cut -c1-120) $(grep -a FAULT /d/GTASA_Yedek/Topal_deneme_oyun/cevap.txt | tail -1 | cut -c1-220)" | tee -a basla.txt; bash yeni.sh 4 >/dev/null 2>&1; fi; done; echo "## finished $(bash bekci.sh | head -1)" | tee -a basla.txt

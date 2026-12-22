@@ -182,10 +182,11 @@ static class Program
     [STAThread]
     static int Main(string[] a)
     {
-        string k = null; bool sessiz = false, kaldir = false, arac = true; for (int i = 0; i < a.Length; i++) switch (a[i].ToLowerInvariant()) { case "/klasor": if (i + 1 < a.Length) k = a[++i]; break; case "/sessiz": sessiz = true; break; case "/kaldir": kaldir = true; break; case "/kayitsiz": Is.Kayitsiz = true; break; case "/yukleyicisiz": arac = false; break; }
+        string k = null; bool sessiz = false, kaldir = false, arac = true, yanlis = false; for (int i = 0; i < a.Length; i++) switch (a[i].ToLowerInvariant()) { case "/klasor": if (i + 1 < a.Length) k = a[++i]; break; case "/sessiz": sessiz = true; break; case "/kaldir": kaldir = true; break; case "/kayitsiz": Is.Kayitsiz = true; break; case "/yukleyicisiz": arac = false; break; default: if (a[i].StartsWith("/klasor=", StringComparison.OrdinalIgnoreCase)) k = a[i].Substring(8).Trim('"'); else if (a[i].StartsWith("/")) yanlis = true; break; }
 #if KALDIR
         kaldir = true; string ben = Assembly.GetExecutingAssembly().Location, yer = Path.Combine(Path.GetTempPath(), "TopalModKaldir.exe"); if (k == null && !sessiz && !ben.Equals(yer, StringComparison.OrdinalIgnoreCase)) { File.Copy(ben, yer, true); Process.Start(yer, "/klasor \"" + Path.GetDirectoryName(ben) + "\""); return 0; }
 #endif
+        if (sessiz && yanlis) return 2;      /* bilinmeyen secenek: varsayilan klasore kurmak yerine dur */
         if (k == null) k = Is.Bul();
         if (sessiz) { try { if (kaldir) Is.Kaldir(k);
 #if !KALDIR

@@ -63,6 +63,10 @@ Topal'ın arabası, 01 plakalı. Telefondan görünümünü seç, Kurye Necati b
 
 ![Silahlar](resimler/silahlar.jpg)
 
+**Kan ve uzuv kopması** (önizleme, kan içerir):
+
+![Kan ve uzuv kopması](resimler/uzuv_kopma.gif)
+
 ### Hayran evi
 Grove Street'te CJ'in evinin karşısındaki kapı artık açılıyor. Hikâye ilerledikçe Angel Pine, San Fierro, Las Venturas ve Verdant Meadows'ta da aynı eve açılan kapılar çıkar. Ek görev puanlarınla silah, zırh, daha yüksek can sınırı ve kıyafet alabilirsin. İçeride atari, yumruk makinesi, şans çarkı, dans pisti ve iş panosu var.
 
@@ -145,7 +149,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-3161d8ffe1de41d4f5bfc06bc8488a84898b9b6b57426b0d38e1cbb64038f6ab  Topal_Mod_Kurulum.exe
-62a540d7c7c714d806bb67db6ddd5aace0c3948dd9a998319ad3c60d009f824a  Topal_Mod_Kurulumsuz.zip
+bcde2069ab1c25cb5890c534612bd6fd7d608e8856a1a873cbda74cbdfbd5afb  Topal_Mod_Kurulum.exe
+4dd036e40adab381bc6b077765244faf7b3f511154706822b513b3c2d78dced0  Topal_Mod_Kurulumsuz.zip
 ```
 </details>

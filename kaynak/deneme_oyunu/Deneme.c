@@ -1,3 +1,4 @@
+#include <intrin.h>
 /* test driver, only for the separate test copy of the game: own save folder, a window that never takes the focus, no sound, and commands read from a file.
    komut.txt (renamed from komut.tmp) is run line by line, a frame at a time; answers go to cevap.txt; "bitti" is the last line */
 #define COBJMACROS
@@ -57,6 +58,7 @@ static BYTE rmt[16]; static __declspec(naked) void rmh(void){ __asm{ pushad
  push offset rmt
  ret } }
 static void tcall(DWORD a,void* f){ DWORD p; VirtualProtect((void*)a,5,PAGE_EXECUTE_READWRITE,&p); AT(DWORD,a+1)=(DWORD)f-(a+5); }
+static int dn_,dl_,sk0,sk1,izn=-1;
 static int line(char* l){                                                                    /* 1: go on in the same frame */
     char c[32]; int n=0; float x; if(sscanf(l,"%31s%n",c,&n)!=1||*c=='#') return 1; l+=n; while(*l==' ') l++;
     if(!strcmp(c,"op")){ char t[300]; int r; strncpy(t,l,299); t[299]=0; r=doop(t); say("op %s = %d\n",l,r); return 1; }
@@ -83,6 +85,7 @@ static int line(char* l){                                                       
     if(!strcmp(c,"cars")){ char* q=AT(char*,0xB74494); char* p=AT(char*,PINFO); float* m=*(float**)(p+0x14); int i; cam(); for(i=0;i<110;i++) if(!((*(BYTE**)(q+4))[i]&0x80)){ char* v=*(char**)q+i*0xA18; float* a=*(float**)(v+0x14); if(a) say("  car %d handle %d model %d at %.1f %.1f %.1f, %.0f m, %s, hp %.0f\n",i,i<<8|(*(BYTE**)(q+4))[i],*(short*)(v+0x22),a[12],a[13],a[14],hypotf(a[12]-m[12],a[13]-m[13]),inview(a+12)?"in view":"-",*(float*)(v+0x4C0)); } return 1; }
     if(!strcmp(c,"fps")){ if(*l=='0'){ int i; float s=0; fps_on=0; qsort(ft,nf,4,cmpf); for(i=0;i<nf;i++) s+=ft[i]; if(nf) say("frames %d, mean %.2f ms (%.0f fps), 99 of 100 under %.2f ms, longest %.1f ms\n",nf,s/nf,1000*nf/s,ft[nf*99/100],ft[nf-1]); } else { fps_on=1; nf=0; } return 1; }
     if(!strcmp(c,"start")){ int k=atoi(l); char* M=(char*)0xBA6748; if(k>0){ M[0x15F]=(char)(k-1); if(!((char(__cdecl*)(int))0x5D1380)(k-1)){ say("place %d cannot be loaded\n",k); return 1; } } ((void(__fastcall*)(void*,int))0x573330)(M,0); M[0x32]=1; AT(BYTE,0xB72910)=0; if(k>0) M[0x60]=1; say("start %d\n",k); return 0; }
+    if(!strcmp(c,"atla")){ sk0=sk1=0; sscanf(l,"%d %d",&sk0,&sk1); return 1; } if(!strcmp(c,"cizim")){ say("draws %d\n",dl_); return 1; } if(!strcmp(c,"iz")){ izn=atoi(l); return 1; }
     if(!strcmp(c,"quit")){ say("quit\nbitti\n"); ExitProcess(0); }
     say("? %s\n",c); return 1; }
 static void step(void){
@@ -93,12 +96,26 @@ static void step(void){
     { static int m7; if(AT(int,0xC8D4C0)==7&&AT(BYTE,0xBA67A4)) m7++; else m7=0; if(AT(int,0xC8D4C0)<7||(AT(int,0xC8D4C0)==7&&m7<20)) return; }      /* the menu has to be there first */
     for(i=0;i<200&&cur;i++){ char* e=strchr(cur,'\n'); char* l=cur; int go; if(e){ *e=0; cur=e+1; if(e>l&&e[-1]=='\r') e[-1]=0; } else cur=0; go=line(l); if(cur&&!*cur) cur=0; if(!cur) say("bitti\n"); if(!go) break; } }
 /* ---- windows ---- */
+/* ---- every drawing order has a number inside its frame; any range of them can be left out, any single one described ---- */
+static void slotp(void** t,int i,void* n,void** o);
+static HRESULT (WINAPI *oDP)(IDirect3DDevice9*,D3DPRIMITIVETYPE,UINT,UINT),(WINAPI *oDI)(IDirect3DDevice9*,D3DPRIMITIVETYPE,INT,UINT,UINT,UINT,UINT),(WINAPI *oDU)(IDirect3DDevice9*,D3DPRIMITIVETYPE,UINT,const void*,UINT),(WINAPI *oDJ)(IDirect3DDevice9*,D3DPRIMITIVETYPE,UINT,UINT,UINT,const void*,D3DFORMAT,const void*,UINT);
+static void anlat(IDirect3DDevice9* d,const char* n,int p,UINT c,DWORD* s,const void* v,UINT st){ DWORD r[12]={0}; static const int RS[12]={7,14,27,19,20,15,24,22,161,171,137,60}; IDirect3DBaseTexture9* t=0; DWORD f=0; int i,k=0; D3DMATRIX m; float w[4]={0};
+    for(i=0;i<12;i++) IDirect3DDevice9_GetRenderState(d,RS[i],r+i); IDirect3DDevice9_GetTexture(d,0,&t); IDirect3DDevice9_GetFVF(d,&f); IDirect3DDevice9_GetTransform(d,D3DTS_WORLD,&m);
+    say("DRAW %d %s kind %d count %u fvf %lX z %lu write %lu blend %lu %lu/%lu alphatest %lu>%lu cull %lu msaa %lu op %lu light %lu tex %p world %.1f %.1f %.1f",dn_,n,p,c,f,r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9],r[10],t,m._41,m._42,m._43);
+    if(t){ D3DSURFACE_DESC e; if(IDirect3DBaseTexture9_GetType(t)==D3DRTYPE_TEXTURE&&SUCCEEDED(IDirect3DTexture9_GetLevelDesc((IDirect3DTexture9*)t,0,&e))) say(" [%ux%u form %d]",e.Width,e.Height,e.Format); IDirect3DBaseTexture9_Release(t); } say("\n  stack"); __try{ for(i=0;i<900&&k<26;i++) if((s[i]>0x401000&&s[i]<0x857000)||(s[i]>0x10000000&&s[i]<0x7FFFFFFF&&k<14)){ MEMORY_BASIC_INFORMATION b; BYTE* q=(BYTE*)s[i]; if(!VirtualQuery(q,&b,sizeof b)||b.Type!=MEM_IMAGE||!(b.Protect&0xF0)) continue; if(q[-5]!=0xE8&&q[-6]!=0xFF&&q[-3]!=0xFF&&q[-2]!=0xFF) continue; { char nm[MAX_PATH]="?"; GetModuleFileNameA((HMODULE)b.AllocationBase,nm,MAX_PATH); if((DWORD)b.AllocationBase==0x400000) say(" %lX",s[i]); else say(" %s+%lX",strrchr(nm,'\\')?strrchr(nm,'\\')+1:nm,s[i]-(DWORD)b.AllocationBase); k++; } } }__except(EXCEPTION_EXECUTE_HANDLER){} say("\n");
+    if(v&&st>=16) for(i=0;i<6;i++){ const float* q=(const float*)((const char*)v+i*st); const DWORD* u=(const DWORD*)q; say("  v%d %.2f %.2f %.4f %.4f  %08lX %08lX\n",i,q[0],q[1],q[2],q[3],u[3],u[4]); } (void)w; }
+#define DN(name,p,c,v,st) { int me=dn_, sk=me>=sk0&&me<sk1; if(me==izn){ izn=-1; __try{ anlat(d,name,p,c,(DWORD*)_AddressOfReturnAddress(),v,st); }__except(EXCEPTION_EXECUTE_HANDLER){ say(" broke\n"); } } dn_++; if(sk) return D3D_OK; }
+static HRESULT WINAPI nDP(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT a,UINT c){ DN("buffer",p,c,0,0) return oDP(d,p,a,c); }
+static HRESULT WINAPI nDI(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,INT a,UINT b,UINT c,UINT e,UINT f){ DN("indexed",p,f,0,0) return oDI(d,p,a,b,c,e,f); }
+static HRESULT WINAPI nDU(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT c,const void* v,UINT s){ DN("direct",p,c,v,s) return oDU(d,p,c,v,s); }
+static HRESULT WINAPI nDJ(IDirect3DDevice9* d,D3DPRIMITIVETYPE p,UINT a,UINT b,UINT c,const void* i,D3DFORMAT f,const void* v,UINT s){ DN("direct indexed",p,c,v,s) return oDJ(d,p,a,b,c,i,f,v,s); }
+static void cizimkanca(IDirect3DDevice9* d){ void** v=*(void***)d; if(v[81]==(void*)nDP) return; slotp(v,81,nDP,(void**)&oDP); slotp(v,82,nDI,(void**)&oDI); slotp(v,83,nDU,(void**)&oDU); slotp(v,84,nDJ,(void**)&oDJ); }
 static HRESULT (WINAPI *oCreate)(IDirect3D9*,UINT,D3DDEVTYPE,HWND,DWORD,D3DPRESENT_PARAMETERS*,IDirect3DDevice9**); static HRESULT (WINAPI *oReset)(IDirect3DDevice9*,D3DPRESENT_PARAMETERS*); static HRESULT (WINAPI *oPresent)(IDirect3DDevice9*,const RECT*,const RECT*,HWND,const RGNDATA*);
 static void slotp(void** t,int i,void* n,void** o){ DWORD x; if(t[i]==n) return; VirtualProtect(t+i,4,PAGE_EXECUTE_READWRITE,&x); *o=t[i]; t[i]=n; VirtualProtect(t+i,4,x,&x); }
 static void win(D3DPRESENT_PARAMETERS* p,HWND w){ if(!w) w=p->hDeviceWindow; say("device %ux%u windowed %d format %d\n",p->BackBufferWidth,p->BackBufferHeight,p->Windowed,p->BackBufferFormat); p->Windowed=1; p->FullScreen_RefreshRateInHz=0; if(p->BackBufferFormat==D3DFMT_R5G6B5) p->BackBufferFormat=D3DFMT_X8R8G8B8; W=p->BackBufferWidth; H=p->BackBufferHeight; if(w){ SetWindowLongA(w,GWL_STYLE,WS_POPUP|WS_VISIBLE); SetWindowLongA(w,GWL_EXSTYLE,WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW); SetWindowPos(w,HWND_BOTTOM,0,0,W,H,SWP_NOACTIVATE|SWP_FRAMECHANGED); } }
-static HRESULT WINAPI nPresent(IDirect3DDevice9* d,const RECT* a,const RECT* b,HWND c,const RGNDATA* e){ dev=d; __try{ step(); }__except(say("driver fault %lX at frame %u\n",GetExceptionCode(),frame_),EXCEPTION_EXECUTE_HANDLER){ cur=0; say("bitti\n"); } return oPresent(d,a,b,c,e); }
+static HRESULT WINAPI nPresent(IDirect3DDevice9* d,const RECT* a,const RECT* b,HWND c,const RGNDATA* e){ dev=d; dl_=dn_; dn_=0; __try{ step(); }__except(say("driver fault %lX at frame %u\n",GetExceptionCode(),frame_),EXCEPTION_EXECUTE_HANDLER){ cur=0; say("bitti\n"); } return oPresent(d,a,b,c,e); }
 static HRESULT WINAPI nReset(IDirect3DDevice9* d,D3DPRESENT_PARAMETERS* p){ win(p,0); return oReset(d,p); }
-static HRESULT WINAPI nCreate(IDirect3D9* o,UINT a,D3DDEVTYPE t,HWND w,DWORD f,D3DPRESENT_PARAMETERS* p,IDirect3DDevice9** r){ HRESULT h; win(p,w); h=oCreate(o,a,t,w,f,p,r); say("device made: %lX\n",h); if(SUCCEEDED(h)){ void** v=*(void***)*r; slotp(v,16,nReset,(void**)&oReset); slotp(v,17,nPresent,(void**)&oPresent); } return h; }
+static HRESULT WINAPI nCreate(IDirect3D9* o,UINT a,D3DDEVTYPE t,HWND w,DWORD f,D3DPRESENT_PARAMETERS* p,IDirect3DDevice9** r){ HRESULT h; win(p,w); h=oCreate(o,a,t,w,f,p,r); say("device made: %lX\n",h); if(SUCCEEDED(h)){ void** v=*(void***)*r; slotp(v,16,nReset,(void**)&oReset); slotp(v,17,nPresent,(void**)&oPresent); cizimkanca(*r); } return h; }
 static LONG (WINAPI *oReg)(HKEY,LPCSTR,LPDWORD,LPDWORD,LPBYTE,LPDWORD); static LONG WINAPI nReg(HKEY k,LPCSTR n,LPDWORD a,LPDWORD t,LPBYTE d,LPDWORD c){ if(n&&!strcmp(n,"Personal")&&d){ sprintf((char*)d,"%skullanici",dir); return 0; } return oReg(k,n,a,t,d,c); }
 static HWND (WINAPI *oWin)(DWORD,LPCSTR,LPCSTR,DWORD,int,int,int,int,HWND,HMENU,HINSTANCE,LPVOID); static HWND WINAPI nWin(DWORD x,LPCSTR c,LPCSTR n,DWORD s,int a,int b,int w,int h,HWND p,HMENU m,HINSTANCE i,LPVOID q){ return oWin(x|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,c,n,(s&~WS_VISIBLE)|WS_POPUP,a,b,w,h,p,m,i,q); }
 static BOOL WINAPI nShow(HWND w,int c){ (void)c; return ShowWindow(w,SW_SHOWNOACTIVATE); } static BOOL WINAPI nFore(HWND w){ (void)w; return TRUE; } static BOOL WINAPI nClip(const RECT* r){ (void)r; return TRUE; } static BOOL WINAPI nCur(int x,int y){ (void)x; (void)y; return TRUE; }

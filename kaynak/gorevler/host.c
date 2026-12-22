@@ -5,6 +5,21 @@
 #define AT(T,a) (*(volatile T*)(a))
 static int bad,bad2,places_; static void ck2(int ok,const char* n,int m){ if(!ok){ bad2++; if(bad2<12) printf("   mission %d: %s WRONG\n",m,n); } }
 static void ck(const char* n,int ok){ printf("%-52s %s\n",n,ok?"ok":"WRONG"); if(!ok) bad++; fflush(stdout); }
+static void kenar(WORD* list,WORD* n,int a,int b){ __asm{ push edi
+ push esi
+ push ebx
+ mov ecx,list
+ mov edx,n
+ mov edi,a
+ push b
+ mov eax,0x70FA70
+ call eax
+ add esp,4
+ pop ebx
+ pop esi
+ pop edi } }
+static void golge_ck(void){ WORD L[32]={0},n=0; ck("shadow: the edge rule is corrected",AT(BYTE,0x70FA88)==0xEB&&AT(BYTE,0x70FA89)==7); kenar(L,&n,3,7); kenar(L,&n,3,7); ck("shadow: the same edge twice stays twice",n==2&&L[0]==3&&L[1]==7&&L[2]==3&&L[3]==7);
+    kenar(L,&n,7,3); ck("shadow: the other way cancels one",n==1&&L[0]==3&&L[1]==7); kenar(L,&n,8,9); kenar(L,&n,7,3); ck("shadow: and the last one moves into its place",n==1&&L[0]==8&&L[1]==9); kenar(L,&n,9,8); ck("shadow: an empty list in the end",n==0); }
 static int expect_; static LONG WINAPI uef2(EXCEPTION_POINTERS* e){ if(expect_==1&&(DWORD)e->ExceptionRecord->ExceptionAddress==0x465CB4){ expect_=2; e->ContextRecord->Eip+=3; e->ContextRecord->EFlags&=~0x40; return -1; } if(e->ExceptionRecord->ExceptionCode!=0xC0000005) return 0; printf("CRASH at %p access %p  eax %lX ecx %lX esi %lX stack %lX %lX %lX\n",e->ExceptionRecord->ExceptionAddress,(void*)e->ExceptionRecord->ExceptionInformation[1],e->ContextRecord->Eax,e->ContextRecord->Ecx,e->ContextRecord->Esi,((DWORD*)e->ContextRecord->Esp)[0],((DWORD*)e->ContextRecord->Esp)[1],((DWORD*)e->ContextRecord->Esp)[2]); fflush(stdout); ExitProcess(3); return 0; }
 static LONG WINAPI uef(EXCEPTION_POINTERS* e){ printf("CRASH %08lX at %p access %p\n",e->ExceptionRecord->ExceptionCode,e->ExceptionRecord->ExceptionAddress,(void*)(e->ExceptionRecord->NumberParameters>1?e->ExceptionRecord->ExceptionInformation[1]:0)); fflush(stdout); ExitProcess(3); }
 static unsigned __cdecl myhash(const char* s){ unsigned h=5381; for(;*s;s++) h=h*33+(*s&0xDF); return h; }                 /* the exe's own one needs its C library started */
@@ -34,7 +49,7 @@ static void trafiktest(HMODULE m){
     struct TF_{ int ok; float spawn,smin,cammin,keep,parts,full,cull,mine; int calm,n; unsigned next; float dx,dy; }*F; void* (__cdecl*st)(int,int)=(void*)GetProcAddress(m,"st_tf"); static BYTE v[0xA18],p[0x7C4]; static float mv[20],mp[20]; static void* vt[64]; static DWORD pool[4]; static BYTE fl[110]; DWORD o0=AT(DWORD,0xB7CD98),q0=AT(DWORD,0xB74494); float* fr=(float*)(0xB6F028+0x174+0x190); BYTE keep[9][8]; static const DWORD H[9]={0x6D1180,0x6F4000,0x534540,0x56E250,0x448900,0x423EA0,0x563280,0x50AE90,0x732B20}; void* R[9]={yes_,no_,seen_,centre_,no_,no_,mynop,yes_,yes_}; int i;
     static const struct{const char* n; float x,y,fx,fy,fz,mult; int seen,gone,fade;}Q[]={
         {"cars: 60 m ahead, camera to the sky, stays",0,60,0,.05f,.99f,.745f,0,0,0},{"cars: 60 m ahead, camera to the ground, stays",0,60,0,.05f,-.99f,.745f,0,0,0},{"cars: 200 m ahead, out of the picture, stays",0,200,0,.05f,.99f,.745f,0,0,0},{"cars: 60 m ahead of the car, camera to the side, stays",0,60,1,0,0,.745f,0,0,0},{"cars: 60 m behind, stays",0,-60,0,1,0,.745f,0,0,0},{"cars: 110 m behind, goes",0,-110,0,1,0,.745f,0,1,0},{"cars: 230 m ahead in the picture, stays",0,230,0,1,0,.745f,1,0,0},{"cars: 260 m ahead in the picture, fades out",0,260,0,1,0,.745f,1,0,1},{"cars: 260 m ahead, out of the picture, goes",0,260,0,.05f,.99f,.745f,0,1,0},{"cars: 230 m in 4:3 on foot, stays",0,230,0,1,0,1.f,1,0,0},{"cars: 600 m through a scope, stays as before",0,600,0,1,0,4.f,1,0,0},{"cars: 800 m through a scope, fades as before",0,800,0,1,0,4.f,1,0,1}};
-    F=st(-1,0); ck("traffic: the game's numbers are ours",F->ok&&AT(float*,0x43040F)==&F->spawn&&AT(float*,0x431A24)==&F->smin&&AT(float*,0x431A7C)==&F->cammin&&AT(float*,0x4250F0)==&F->keep&&AT(float*,0x73290C)==&F->parts&&AT(float*,0x732926)==&F->full&&AT(float*,0x732940)==&F->cull); for(i=0;i<9;i++){ memcpy(keep[i],(void*)H[i],8); hook_(H[i],R[i]); }
+    golge_ck(); F=st(-1,0); ck("traffic: the game's numbers are ours",F->ok&&AT(float*,0x43040F)==&F->spawn&&AT(float*,0x431A24)==&F->smin&&AT(float*,0x431A7C)==&F->cammin&&AT(float*,0x4250F0)==&F->keep&&AT(float*,0x73290C)==&F->parts&&AT(float*,0x732926)==&F->full&&AT(float*,0x732940)==&F->cull); for(i=0;i<9;i++){ memcpy(keep[i],(void*)H[i],8); hook_(H[i],R[i]); }
     memset(v,0,sizeof v); memset(p,0,sizeof p); *(void**)v=vt; vt[0]=del_; *(float**)(v+0x14)=mv; *(float**)(p+0x14)=mp; mp[5]=1; mp[12]=1000; mp[13]=1000; mp[14]=10; mv[10]=1; mv[14]=10; *(short*)(v+0x22)=400; v[0x36]=3<<3; AT(DWORD,0xB7CD98)=(DWORD)p; AT(BYTE,0xB6F081)=0; AT(unsigned,0xB7CB84)=500000; *(unsigned*)(v+0x3B0)=499000; pool[0]=(DWORD)v; pool[1]=(DWORD)fl; pool[2]=110; memset(fl,0x80,110); fl[0]=1; AT(DWORD,0xB74494)=(DWORD)pool; AT(int,0x8A5B24)=12; AT(float,0x8A5B20)=1; AT(int,0xB72914)=1;
     for(i=0;i<4;i++) AT(float,0xC0BC30+4*i)=i==0?9.f:0; for(i=0;i<(int)(sizeof Q/sizeof*Q);i++){ AT(float,0xB6F11C)=Q[i].mult; st(0,1); fr[0]=Q[i].fx; fr[1]=Q[i].fy; fr[2]=Q[i].fz; mv[12]=1000+Q[i].x; mv[13]=1000+Q[i].y; tseen=Q[i].seen; tgone=0; v[0x42A]=0; ((void(__cdecl*)(void*))0x424F80)(v); ck(Q[i].n,tgone==Q[i].gone&&(v[0x42A]>>2&1)==Q[i].fade); }
     /* a car that stood still for a while in front of the player, camera to the sky: the game took it beyond 22 m */

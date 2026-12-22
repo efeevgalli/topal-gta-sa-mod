@@ -269,6 +269,9 @@ static void __cdecl onBig(void){
 static int w_calm(void){ char* p=AT(char*,PINFO); return p&&!HN.st&&!P.on&&(*(DWORD*)(p+0x46C)&1)&&!op(0x4AD,"i",g.ped)&&!AT(BYTE,0xBA67A4)&&!AT(BYTE,0xB7CB49); }
 /* ---- start ------------------------------------------------------------------------------------------------------------------------------------------ */
 static int wr(DWORD a,const void* d,int n){ DWORD p; if(!VirtualProtect((void*)a,n,PAGE_EXECUTE_READWRITE,&p)) return 0; memcpy((void*)a,d,n); VirtualProtect((void*)a,n,p,&p); FlushInstructionCache(GetCurrentProcess(),(void*)a,n); return 1; }
+/* the game's shadow of a thing is a closed body; its list of outline edges threw an edge away whenever it came twice, also when both had the same direction (two wires that touch).
+   The body then had a hole 9 cm wide and 60 m long, seen as a thin dark line across the whole screen near power lines. Only an edge that comes back the other way may cancel. */
+static int golge_kapat(void){ static const BYTE o[5]={0x66,0x3B,0xF7,0x75,0x07}; if(memcmp((void*)0x70FA85,o,5)) return AT(BYTE,0x70FA88)==0xEB; return wr(0x70FA88,"\xEB",1); }
 static DWORD target_of(DWORD a){ return AT(BYTE,a)==0xE8?a+5+AT(DWORD,a+1):0; }
 static const struct{DWORD a;BYTE n;BYTE b[8];} CK[]={{0x469EB0,7,{0x66,0xFF,0x05,0xF4,0x47,0xA4,0x00}},{0x469EB7,3,{0x8B,0x51,0x14}},{0x409C10,5,{0x56,0x8B,0x74,0x24,0x08}},{0x6A0050,3,{0x83,0xEC,0x20}},{0x53FEE0,8,{0x66,0x83,0xB9,0x0E,0x01,0x00,0x00,0x00}},{0x558E59,3,{0xDB,0x04,0x8D}},{0x583820,5,{0xA0,0x15,0x87,0xBA,0x00}}};
 /* Mod Loader and CLEO put a jump of their own at the start of some functions (6A0050 for texts). These are only called here, so that is fine as long as the jump leads to real code. */
@@ -282,6 +285,7 @@ BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
         memcpy(S.b+8,"topalg",7);
         for(i=0;i<(int)(sizeof CK/sizeof*CK);i++) if(memcmp((void*)CK[i].a,CK[i].b,CK[i].n)&&!hooked(CK[i].a)){ bad++; note("bytes at %X differ\n",CK[i].a); }
         oldScripts=target_of(0x53BFC7); oldHud=target_of(0x53E4FF); if(!oldScripts||!oldHud){ bad++; note("call sites differ: %X %X\n",oldScripts,oldHud); }
+        if(!golge_kapat()) note("shadow edges are left alone\n");
         if(bad||!opt_on) note("not active (%d differences, switch %d)\n",bad,opt_on); else { d=(DWORD)onScripts-0x53BFC7-5; wr(0x53BFC8,&d,4); d=(DWORD)onHud-0x53E4FF-5; wr(0x53E500,&d,4); oldBones=target_of(0x5E6664); if(oldBones){ d=(DWORD)onBones-0x5E6664-5; wr(0x5E6665,&d,4); } else note("the arm is left alone\n"); oldBig=target_of(0x58FD09); if(oldBig){ d=(DWORD)onBig-0x58FD09-5; wr(0x58FD0A,&d,4); } else note("the large words are left alone\n"); note("active: scripts %X hud %X, %d missions\n",oldScripts,oldHud,NMIS); if(opt_trafik&&!tf_start()) note("the traffic is left alone\n"); } }
     return TRUE; }
 
