@@ -30,4 +30,4 @@ static void draw_son(void){
     { float x=0; int pass; for(pass=0;pass<2;pass++){ float q=pass?cx-x/2+5:0,y=Y+(*BM.name?322:286); int n=0; x=0;
         #define CHIP(a,b,c) { x+=etik(q+x,y,a,b,c,(e-.95f-n*.13f)/.3f,pass)+10; n++; }
         if(BM.cash>0){ num(m,BM.cash); sprintf(t,"$%s",m); CHIP("Ödül",t,0xFF6FE58Eu) } if(BM.resp) CHIP("Saygı","+",CYAN)
-        if(BM.sum){ if(BM.s0>BM.t0+950){ e=(g.now-BM.s0)*.001f+.95f; n=0; } sprintf(t,"%d / %d",BM.won,BM.all); CHIP("Ek görev",t,WHIT) if(BM.pts>0){ num(m,BM.pts); sprintf(t,"+%s",m); CHIP("Puan",t,GOLD) } e=(g.now-BM.t0)*.001f; } } } }
+        if(BM.sum){ if(BM.s0>BM.t0+950){ e=(g.now-BM.s0)*.001f+.95f; n=0; } num(m,BM.pts); sprintf(t,"+%s",m); CHIP("Puan",t,GOLD) e=(g.now-BM.t0)*.001f; } } } }

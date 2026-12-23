@@ -2,13 +2,13 @@
 
 ![Topal Mod](resimler/acilis.jpg)
 
-[itsTopal](https://www.youtube.com/@itsTopal) kanalı için hazırlanmış **hayran yapımı** bir GTA San Andreas dönüşümü. Karakterden silahlara, şehirdeki tabelalardan ana görevlere kadar oyunun büyük bölümünü değiştirir.
+[itsTopal](https://www.youtube.com/@itsTopal) kanalı için hazırlanmış **hayran yapımı** bir GTA San Andreas dönüşümü. Karakterden silahlara, şehirdeki tabelalardan CJ'in evine kadar oyunun büyük bölümünü değiştirir. Ana görevler ise oyunun kendi görevleridir.
 
 **Yapımcı: evgalli**
 
 ## İndir
 
-Güncel sürüm: **2.2.2**
+Güncel sürüm: **2.3**
 
 | Dosya | Kimler için |
 |---|---|
@@ -39,19 +39,16 @@ CJ'nin yerinde Topal: yüz, gözlük, saç, sakal ve kanal logolu tişört. Hayr
 
 ![Karakter](resimler/karakter.jpg)
 
-### Ana görevler
-- Görevlerin özü, yerleri ve sonu aynı kalır; **55 görevin** içine toplam **164 yeni adım** eklendi: telefonla arama, kilit açma, kablo kesme, sorgu, gizlilik, kanıt fotoğrafı, konvoy ve daha fazlası.
-- Adımlar görevin geçtiği yerde oynanır: villanın kilidi villanın kapısında, alarm kutusu galerinin duvarındadır.
-- **10 bölüm sonu düşmanı** ve 106 isteğe bağlı ek görev.
-- Bir adımda başarısız olursan yeniden başlar ve biraz kolaylaşır. İki kez olmadıysa **K** ile geçebilirsin, ana görev takılmaz.
-- Oyun **zor** ayarda gelir, ayar dosyasından kolaylaştırılabilir.
-- **Mission Passed** ve **Mission Failed** ekranları baştan yapıldı.
+### Ana görevler ve puanlar
+- Ana görevlerin içeriği **oyunun orijinali**: mod görevlere adım, düşman ya da ek görev koymaz.
+- Geçtiğin her ana görev bir kez **puan** verir. 98 görevde toplam 2580 puan var, puanlar hayran evinde harcanır.
+- Kazandığın puan **Mission Passed** ekranında yazar. Bu ekran ve **Mission Failed** baştan yapıldı.
+- Zorluk oyunun kendi ayarındadır. Daha zorunu istersen ayar dosyasında `Zorluk=2` yap.
 
 ![Görev bitti](resimler/gorev_bitti.jpg)
-![Görevler](resimler/gorevler.jpg)
 
 ### Telefon
-**T** ile Topal telefonunu cebinden çıkarır. 12 uygulama: Sultan'ı getirtme, kurye, küçük işler, taksi, rehber, kamera ve selfie, müzik, hava durumu, yılan, atari, profil ve ayarlar.
+**T** ile Topal telefonunu cebinden çıkarır. 12 uygulama: Sultan'ı getirtme, kurye, puanlar, taksi, rehber, kamera ve selfie, müzik, hava durumu, yılan, atari, profil ve ayarlar.
 
 ![Telefon](resimler/telefon.jpg)
 ![Selfie](resimler/selfie.jpg)
@@ -71,9 +68,10 @@ Topal'ın arabası, 01 plakalı. Telefondan görünümünü seç, Kurye Necati b
 ![Kan ve uzuv kopması](resimler/uzuv_kopma.gif)
 
 ### Hayran evi
-Grove Street'te CJ'in evinin karşısındaki kapı artık açılıyor. Hikâye ilerledikçe Angel Pine, San Fierro, Las Venturas ve Verdant Meadows'ta da aynı eve açılan kapılar çıkar. Ek görev puanlarınla silah, zırh, daha yüksek can sınırı ve kıyafet alabilirsin. İçeride atari, yumruk makinesi, şans çarkı, dans pisti ve iş panosu var.
+Grove Street'te CJ'in evinin karşısındaki kapı artık açılıyor. Hikâye ilerledikçe Angel Pine, San Fierro, Las Venturas ve Verdant Meadows'ta da aynı eve açılan kapılar çıkar. Ana görevlerden kazandığın puanlarla silah, zırh, daha yüksek can sınırı ve kıyafet alabilirsin. İçeride atari, yumruk makinesi, şans çarkı, dans pisti ve hangi bölümden kaç puan aldığını gösteren puan panosu var.
 
 ![Hayran evi](resimler/hayran_evi.jpg)
+![Puan panosu](resimler/puan_panosu.jpg)
 
 ### CJ'in yeni evi
 Dışı ve içi baştan yapıldı. Salondaki televizyonda Topal'ın yayınından kısa bir video döner.
@@ -82,7 +80,7 @@ Dışı ve içi baştan yapıldı. Salondaki televizyonda Topal'ın yayınından
 ![Evin içi](resimler/cj_evi_ici.jpg)
 
 ### Yaşayan Grove Street
-Mahalle hikâyeye göre yedi aşamada değişir, sonunda gece şenliği kurulur. Haritaya **50 gizli figür** saklandı, serbest gezide rastgele sokak olayları çıkar.
+Mahalle hikâyeye göre yedi aşamada değişir, sonunda gece şenliği kurulur. Haritaya **50 gizli figür** saklandı, serbest gezide rastgele sokak olayları çıkar; bunlar para kazandırır.
 
 ![Grove Street](resimler/grove_street_asamalari.jpg)
 
@@ -98,7 +96,7 @@ Los Santos, San Fierro, Las Venturas ve kırsalda yüzlerce yeni tabela, reklam 
 ![Arabalar](resimler/arabalar.jpg)
 
 ### Menü, HUD ve harita
-Yeni menü ve yükleme ekranları, duruma göre ifadesi değişen portre, keskin harita ve anlamlı işaretler: sarı daire gidilecek yer, kırmızı düşman, mavi dost ya da görev aracı, yeşil eşya, mor isteğe bağlı ek görev.
+Yeni menü ve yükleme ekranları, duruma göre ifadesi değişen portre, keskin harita ve anlamlı işaretler: sarı daire gidilecek yer, kırmızı düşman, mavi dost ya da görev aracı, yeşil eşya, mor sokak olayı.
 
 ![Menü](resimler/menu.jpg)
 ![Yükleme ekranları](resimler/yukleme_ekranlari.jpg)
@@ -117,7 +115,7 @@ Hem geniş ekranda hem 4:3'te çalışır.
 |---|---|
 | T | Telefon (oklar, Enter, Backspace) |
 | F6 | Hızlı kayıt |
-| K | Ek görevi ya da iki kez yapılamayan adımı geç |
+| K | Sokak olayını geç |
 | J | Dans et |
 | E / Q | Hayran evinde kullan / kapat |
 
@@ -127,8 +125,7 @@ Hem geniş ekranda hem 4:3'te çalışır.
 
 | Ayar | Anlamı |
 |---|---|
-| `Zorluk` | 2 zor, 1 normal, 0 kolay |
-| `Icerik` | 0 yapılırsa görevlerin içi orijinal kalır |
+| `Zorluk` | 1 oyunun kendi zorluğu, 2 zor |
 | `Oda`, `Telefon`, `Figurler`, `Mahalle`, `SokakOlayi` | 1 açık, 0 kapalı |
 | `HizliKayit`, `OtoKayit`, `SonEkrani`, `Televizyon` | 1 açık, 0 kapalı |
 | `Trafik` | 2 çok araç, 1 biraz fazla, 0 oyunun kendi hâli |
@@ -136,6 +133,8 @@ Hem geniş ekranda hem 4:3'te çalışır.
 Silahlar, kan ve uzuv kopması: `modloader\Topal Silahlar\TopalSilah.ini` · İşaretler: `modloader\Topal Isaretler\TopalIsaret.ini` · Geniş ekran: `scripts\GTASA.WidescreenFix.ini`
 
 ## Eski sürümden geçiş
+Eski sürümlerde görevlere eklenen adımlar ve ek görevler bu sürümde kaldırıldı. Daha önce geçtiğin ana görevlerin puanı, kaydını ilk açtığında bir kez eklenir.
+
 Kurulumlu sürümde yeni kurulumu aynı klasöre yapman yeter. Kurulumsuzda önce `modloader` içindeki `Topal ...` klasörlerini sil, sonra yenilerini kopyala. Kayıtların kalır.
 
 ## Sorun olursa
@@ -152,7 +151,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-809df522339a58853fa16fcec7a51e3223d01789a05ac710ad6542d5a6d5ef37  Topal_Mod_Kurulum.exe
-665b9acd347da714ac290ab66ef57c31273857a68067d0c97a3ec51aa591f406  Topal_Mod_Kurulumsuz.zip
+5a0a80bb9b5c6a466fbf7f2daacfb3538d7f761ffe5f53bcd373b532a87bbd05  Topal_Mod_Kurulum.exe
+43280386c5f28e164907d21bd30a8610fa031a9525bc681b717b079f4326a1a0  Topal_Mod_Kurulumsuz.zip
 ```
 </details>

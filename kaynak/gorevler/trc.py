@@ -12,7 +12,7 @@ def C(t):
         else: o+='\\x%02x'%c; hx=True
     return o+'"'
 def f(m): T.append(m[1]); return C(m[1])
-for n in('oda','odadraw','tel','teldraw','sahne','sahnedraw','figur','figyer','figurdraw','mahalle','sokak','kayit','son','sondraw','saka'):
+for n in('oda','odadraw','tel','teldraw','sahne','figur','figyer','figurdraw','mahalle','sokak','kayit','son','sondraw','saka'):
     s=open(n+'.src.c',encoding='utf-8').read(); o='\n'.join(l if l.startswith('#include') else re.sub(r'"((?:[^"\\\n]|\\.)*)"',f,l) for l in s.split('\n')); assert o.isascii(),[c for c in o if ord(c)>127][:9]
     open(n+'.c','w',encoding='ascii').write(o)
 json.dump(T,open('texts_oda.json','w',encoding='utf-8'),ensure_ascii=False); print('texts',len(T))

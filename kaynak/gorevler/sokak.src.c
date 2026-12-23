@@ -3,14 +3,14 @@
 enum{OL_YOK,OL_ARABA,OL_DOST,OL_PUSU,OL_YARIS,OL_KAPKAC,OL_PIZZA,OL_DOVUS,OL_KASA,NOL};
 static int opt_olay=1;
 static BEAT ol[NOL]={{0},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_ARABA,0,0,0,0,0,0,"Araba sahibi","Arabamı çaldılar! İşte orada, durdur onu!","Kaçan arabaya çarp ve hırsızı durdur.","Araba sahibine döndü.","Araba uzaklaştı, sahibi yaya kaldı.",12,0,150},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_DOST,0,0,0,0,0,0,"Yolda kalan dost","Araba beni yarı yolda bıraktı. Bir el atar mısın?","Dostunun yanında bir arabayla dur, onu al.","Tam vaktinde yetişti.","Dostun geç kaldı.",10,0,120},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_PUSU,0,0,0,0,0,0,"Sıkışan dostlar","Pusuya düştük! Yetiş, kalabalıklar!","Dostlarını koru, saldıranların hepsini yere ser.","Sokak yeniden bizim.","Dostların yere düştü.",14,0,240},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_YARIS,0,0,0,0,0,0,"Sokak yarışçısı","Araban güzelmiş. Göster bakalım, gidiyor mu?","Yarışçının yanına yanaş ve korna çal.","Asfaltın kralı belli oldu.","Bu sefer o kazandı. Rövanş hakkın saklı.",14,0,200},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_KAPKAC,0,0,0,0,0,0,"Yoldan geçen biri","Çantamı kaptı! Tutun şunu!","Kapkaççıyı yaya olarak yakala.","Çanta sahibinde. İçinde bir simit varmış.","Kapkaççı ara sokakta kayboldu.",10,0,170},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_PIZZA,0,0,0,0,0,0,"Kurye Necati","Üç sipariş var, motor bozuldu. Yardım!","Bir araçla Necati'nin yanına yanaş.","Üçü de sıcak gitti.","Pizzalar soğudu, müşteri aradı bile.",12,0,200},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_DOVUS,0,0,0,0,0,0,"Sokak dövüşçüsü","Bu sokakta beni yenen yok. Denemek ister misin?","Karşısına geç. Silah yok, sadece yumruk.","Kalabalık seni alkışlıyor.","Bu raunt onun.",12,0,150},
-    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_KASA,0,0,0,0,0,0,"Polis telsizi","Zırhlı aracın arka kapısı açık kalmış, para saçılıyor!","Kamyonun peşine takıl, düşen 8 çantayı topla.","Çantalar emniyette. Payın puan olarak yattı.","Kamyon gitti, çantalar rüzgâra karıştı.",12,0,130}};
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_ARABA,0,0,0,0,0,0,"Araba sahibi","Arabamı çaldılar! İşte orada, durdur onu!","Kaçan arabaya çarp ve hırsızı durdur.","Araba sahibine döndü.","Araba uzaklaştı, sahibi yaya kaldı.",300,0,150},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_DOST,0,0,0,0,0,0,"Yolda kalan dost","Araba beni yarı yolda bıraktı. Bir el atar mısın?","Dostunun yanında bir arabayla dur, onu al.","Tam vaktinde yetişti.","Dostun geç kaldı.",250,0,120},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_PUSU,0,0,0,0,0,0,"Sıkışan dostlar","Pusuya düştük! Yetiş, kalabalıklar!","Dostlarını koru, saldıranların hepsini yere ser.","Sokak yeniden bizim.","Dostların yere düştü.",350,0,240},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_YARIS,0,0,0,0,0,0,"Sokak yarışçısı","Araban güzelmiş. Göster bakalım, gidiyor mu?","Yarışçının yanına yanaş ve korna çal.","Asfaltın kralı belli oldu.","Bu sefer o kazandı. Rövanş hakkın saklı.",350,0,200},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_KAPKAC,0,0,0,0,0,0,"Yoldan geçen biri","Çantamı kaptı! Tutun şunu!","Kapkaççıyı yaya olarak yakala.","Çanta sahibinde. İçinde bir simit varmış.","Kapkaççı ara sokakta kayboldu.",250,0,170},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_PIZZA,0,0,0,0,0,0,"Kurye Necati","Üç sipariş var, motor bozuldu. Yardım!","Bir araçla Necati'nin yanına yanaş.","Üçü de sıcak gitti.","Pizzalar soğudu, müşteri aradı bile.",300,0,200},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_DOVUS,0,0,0,0,0,0,"Sokak dövüşçüsü","Bu sokakta beni yenen yok. Denemek ister misin?","Karşısına geç. Silah yok, sadece yumruk.","Kalabalık seni alkışlıyor.","Bu raunt onun.",300,0,150},
+    {-1,-1,K_TASK,T_OLAY,C_ANY,0,0,OL_KASA,0,0,0,0,0,0,"Polis telsizi","Zırhlı aracın arka kapısı açık kalmış, para saçılıyor!","Kamyonun peşine takıl, düşen 8 çantayı topla.","Çantalar emniyette. Payın cebinde.","Kamyon gitti, çantalar rüzgâra karıştı.",300,0,130}};
 static struct{int k,blip,last[3]; float x,y,z,h,fre; unsigned t0,next;}O;
 static int bolge(float x,float y){ if(y<-600&&x>60) return 0; if(x<-1250&&y>-1250&&y<1650) return 2; if(x>850&&y>560) return 4; return y>430?3:1; }     /* Los Santos, the country, San Fierro, the desert, Las Venturas */
 static int kotu(int b,int k){ static const short M[5][6]={{102,103,104,108,109,110},{111,112,113,112,111,113},{173,174,175,121,122,123},{111,112,113,113,112,111},{124,125,126,127,125,124}}; return M[b][k%6]; }
@@ -54,7 +54,7 @@ static void ol_pusu(void){
     for(i=0;i<2;i++) if(!gone(Z.p+i)) live++; else unblip(&Z.p[i].bl); if(!live||r>190){ finish(2); return; } reap();
     if(Z.len<n&&Z.n<2+(opt_zor?4:3)&&g.now>=Z.t2&&(spawnfoe(kotu(B,Z.sel<3?Z.len%3:3+Z.len%3),Z.len%3==2?w1:w0,b->x,b->y,b->z,Z.len&1?g.ped:Z.p[gone(Z.p)?1:0].h))){ Z.len++; Z.t2=g.now+(Z.len==3?5000:800); }
     if(g.now>Z.t3){ Z.t3=g.now+2600; for(i=0;i<2;i++) if(!gone(Z.p+i)){ int q=-1; float bd=1e9f; zpos(Z.p+i); for(j=2;j<Z.n;j++) if(zpos(Z.p+j)&&(r=hyp(Z.p[j].x-Z.p[i].x,Z.p[j].y-Z.p[i].y))<bd){ bd=r; q=j; } if(q>=0) op(0x5E2,"ii",Z.p[i].h,Z.p[q].h); } for(j=2;j<Z.n;j++) if(g.now-Z.p[j].t>8000){ Z.p[j].t=g.now; op(0x5E2,"ii",Z.p[j].h,rnd(2)||gone(Z.p)?g.ped:Z.p[0].h); } }
-    show((float)(Z.len-(Z.n-2)),(float)n,0); if(Z.len>=n&&Z.n<=2){ if(live==2){ pts_add(4); cash+=4; sub("","İkisi de ayakta: +4 puan.",0); } finish(1); } }
+    show((float)(Z.len-(Z.n-2)),(float)n,0); if(Z.len>=n&&Z.n<=2){ if(live==2){ op(0x109,"ii",0,100); sub("","İkisi de ayakta: +$100.",0); } finish(1); } }
 /* 4 ---- a race that somebody offers: sound the horn ---------------------------------------------------------------------------------- */
 static void ol_yaris(void){
     static const short CM[5]={562,565,559,558,589}; const BEAT* b=T.b; float x,y,z,h,me,he,v; int c=Z.c[0].h;
@@ -65,7 +65,7 @@ static void ol_yaris(void){
     if(T.st==3){ int s=3-(int)((g.now-Z.t1)/1000); T.run=g.now; meter((float)(3-s),3,s>0?"Başlıyor: %d":"%d",s); if(s!=Z.k){ Z.k=s; sound(s>0?1138:1150); } if(s>0){ if(hyp(g.x-T.fx,g.y-T.fy)>9){ T.fx=g.x; T.fy=g.y; Z.t1=g.now; Z.k=-1; sub("İPUCU","Erken çıktın! Geri sayım yeniden başladı.",0); } return; } T.st=4; op(0xA7,"ifff",c,T.ox,T.oy,T.oz); op(0xAD,"if",c,24.); op(0xAE,"ii",c,2); T.run=g.now; T.s1=g.now; T.v=g.veh&&is_sul(g.veh)?1.f:0; return; }
     me=d2(T.ox,T.oy); he=hyp(Z.c[0].x-T.ox,Z.c[0].y-T.oy); if(g.now>=Z.t2){ Z.t2=g.now+1400; v=(opt_zor?26:23)+(he-me)*.07f; if(v<16)v=16; if(v>42)v=42; op(0xAD,"if",c,v); if(g.now-T.s1>12000){ T.s1=g.now; op(0xA7,"ifff",c,T.ox,T.oy,T.oz); } }
     if(me<230) mark(0,T.ox,T.oy,T.oz,5.f); show(T.best-me,T.best,3); U.cunit=me<=he?6:7; U.cp=0; U.cm=fabsf(he-me);
-    if(me<24){ if(T.v>0&&g.veh&&is_sul(g.veh)){ pts_add(5); cash+=5; sub("","Sultan'la kazandın: +5 puan.",0); } finish(1); } else if(he<24) finish(2); }
+    if(me<24){ if(T.v>0&&g.veh&&is_sul(g.veh)){ op(0x109,"ii",0,125); sub("","Sultan'la kazandın: +$125.",0); } finish(1); } else if(he<24) finish(2); }
 /* 5 ---- a bag was snatched ------------------------------------------------------------------------------------------------------------ */
 static void ol_kapkac(void){
     const BEAT* b=T.b; float x,y,z,r; ZP *v=Z.p,*p=Z.p+1;
@@ -110,7 +110,7 @@ static void olay_off(int wait_s){ unblip(&O.blip); O.k=0; O.next=g.now+SEC(wait_
 static void olay_forget(void){ memset(&O,0,sizeof O); }
 static void olay_run(void){
     static const char YA[4]={OL_PUSU,OL_KAPKAC,OL_DOVUS,OL_KAPKAC}; int k,i,ok; float r;
-    ok=opt_olay&&!(istat(ST)>>6&1)&&!busy()&&!T.b&&!U.sum&&U.card<2&&!g.area&&!R.st&&R.job<0&&!P.tx&&!P.selfie&&g.alive&&g.kind<4&&!g.jet&&!g.wanted&&istat(147)>=2; if(!ok){ if(O.k) olay_off(45); else if(O.next<g.now+20000) O.next=g.now+20000; return; }
+    ok=opt_olay&&!(istat(ST)>>6&1)&&!busy()&&!T.b&&!U.sum&&U.card<2&&!g.area&&!R.st&&!P.tx&&!P.selfie&&g.alive&&g.kind<4&&!g.jet&&!g.wanted&&istat(147)>=2; if(!ok){ if(O.k) olay_off(45); else if(O.next<g.now+20000) O.next=g.now+20000; return; }
     if(!g.playing) return; if(!O.next) O.next=g.now+SEC(70);
     if(!O.k){ float x,y,z,h,a,Q; if(g.now<O.next) return; O.next=g.now+700; a=atan2f(g.hy,g.hx)+(rnd(300)-150)*.01f; Q=g.kind?170.f+rnd(90):105.f+rnd(50); if(!node(g.x+cosf(a)*Q,g.y+sinf(a)*Q,g.z,&x,&y,&z,&h)) return; r=d2(x,y); if(r<(g.kind?125:85)||r>310||fabsf(z-g.z)>22||hyp(x-MBX,y-MBY)<75||bolge(x,y)!=bolge(g.x,g.y)) return;
         k=g.kind?1+rnd(NOL-1):YA[rnd(4)]; for(i=0;i<(g.kind?3:2);i++) if(O.last[i]==k) return; if(k==OL_PIZZA&&D.st&&D.st!=DD_GELDI) return; if((k==OL_ARABA||k==OL_YARIS||k==OL_KASA)&&!g.drv) return;

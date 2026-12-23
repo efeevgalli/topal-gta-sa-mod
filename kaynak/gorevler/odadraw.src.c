@@ -14,9 +14,9 @@ static void draw_shop(void){
     for(i=0;i<NIT;i++){ int o=owned(i),p=price(i),can_=pts()>=p; if(o) strcpy(m,i==I_JET||i==I_ARAC?"DIŞARIDA":"ALINDI"); else sprintf(m,"%d",p); row(x,y+78+i*37,w,i==R.sel,IT[i].n,m,o?GREY:WHIT,o?0xFF6FE58Eu:can_?GOLD:0xFF8C8499u); if(i==I_CANP&&!o){ int k; for(k=0;k<3;k++) rbox(I_HAP,5,x+40+twid(FA,IT[i].n)+k*16,y+78+i*37+13,11,11,k<canlv()?0xFF6FE58Eu:0x50FFFFFFu,k<canlv()?0xFF6FE58Eu:0x50FFFFFFu); } }
     y+=78+NIT*37; text(FS,IT[R.sel].d,x+32,y+28,WHIT,.9f,0,0); msgline(x,y+56,w); y+=66; x+=24; x=hint(x,y,"W/S","seç",1); x=hint(x,y,keyname,"al",1); hint(x,y,"Q","kapat",1); }
 static void draw_board(void){
-    float x=LX,y=170,w=600,h=78+8*37+108; int i; char m[16]; panel(x,y,w,h,1); head(x,y,w,"Ek görev panosu");
-    for(i=0;i<7;i++){ sprintf(m,"+%d",jobs[i].rew); row(x,y+78+i*37,w,i==R.sel,JN[i],m,WHIT,GOLD); } row(x,y+78+7*37+6,w,R.sel==7,"Yolda kendiliğinden iş gelsin",bits()&B_OTO?"AÇIK":"KAPALI",WHIT,bits()&B_OTO?0xFF6FE58Eu:GREY);
-    y+=78+8*37+6; text(FS,R.sel==7?"Açıkken araç sürerken ara sıra bir iş çıkar. K ile geçebilirsin.":"İş dışarıda, bir araca binince başlar. İstediğin kadar tekrarla.",x+32,y+28,WHIT,.9f,0,0); msgline(x,y+54,w); y+=64; x+=24; x=hint(x,y,"W/S","seç",1); x=hint(x,y,keyname,"al",1); hint(x,y,"Q","kapat",1); }
+    float x=LX,y=170,w=600,h=78+NBOL*37+108; int i,n,all,p,N=0,ALL=0,P_=0; char m[40],a[64]; panel(x,y,w,h,1); head(x,y,w,"Puan panosu");
+    for(i=0;i<NBOL;i++){ bolum(i,&n,&all,&p); N+=n; ALL+=all; P_+=p; sprintf(m,"+%d",p); sprintf(a,"%s   %d / %d",bolad[i],n,all); row(x,y+78+i*37,w,0,a,m,n>=all?0xFF6FE58Eu:WHIT,GOLD); }
+    y+=78+NBOL*37+6; sprintf(a,"Ana görevler: %d / %d. Hepsi birden %d puan.",N,ALL,P_); text(FS,a,x+32,y+28,WHIT,.9f,0,0); y+=64; x+=24; hint(x,y,"Q","kapat",1); }
 static void draw_gard(void){
     float x=LX,y=170,w=600,h=78+(NKI+1)*40+112; int i,wn=worn(),k=R.sel; char m[24],t[90]; panel(x,y,w,h,1); head(x,y,w,"Gardırop");
     for(i=0;i<=NKI;i++){ int o=kown(i),a=kopen(i); unsigned c=0xFF6FE58Eu; if(i==wn) strcpy(m,"ÜZERİNDE"); else if(o){ strcpy(m,"GİY"); c=CYAN; } else if(!a){ strcpy(m,"KİLİTLİ"); c=0xFF8C8499u; } else { sprintf(m,"%d",KI[i].p); c=pts()>=KI[i].p?GOLD:0xFFFF7A86u; } row(x,y+80+i*40,w,i==k,KI[i].n,m,o||a?WHIT:GREY,c); }

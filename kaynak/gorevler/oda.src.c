@@ -17,7 +17,7 @@ static const struct{float x,y,z,nx,ny,out,cx,cy,cz,ch; int need;}KAPI[NKAPI]={
     {402.75f,2543.35f,15.57f, .866f,-.5f, 1.3f, 409.f,2548.f,15.5f,330, 2}};              /* the desert: the caravan at Verdant Meadows */
 enum{M_ODA=18801,M_CAM,M_HEYKEL,M_CARK,M_TOP,M_PIST1,M_PIST2,M_TABELA,M_DOLAP,M_KILIT};
 enum{SP=290,SB,SK,SY,SA};                                                  /* points, bought things, check number, punch record, arcade record */
-enum{B_ILK=1,B_ZIRH=2,B_NEFES=4,B_SARJOR=8,B_ATES=16,B_USTA=32,B_JET=64,B_ARAC=128,B_OTO=256,B_CAN=512/*2 bits*/,B_YUM=2048,B_ATARI=4096,B_IPUCU=8192};
+enum{B_ILK=1,B_ZIRH=2,B_NEFES=4,B_SARJOR=8,B_ATES=16,B_USTA=32,B_JET=64,B_ARAC=128,B_OTO=256/*free since 2026-12-23, may be set in old games*/,B_CAN=512/*2 bits*/,B_YUM=2048,B_ATARI=4096,B_IPUCU=8192};
 enum{UI_YOK,UI_DUKKAN,UI_CARK,UI_YUMRUK,UI_PANO,UI_ATARI,UI_DANS,UI_GARD,UI_RAF};
 static int modelok(int m); static int fig_on(void); static void shelf_run(void); static void shelf_clear(void); static void shelf_cam(void); static void shelf_view(int on);     /* the shelf of the hidden figures: figur.src.c */
 static void anim_off(const char* n);                                        /* lets an animation file go, unless somebody else still uses it */
@@ -34,7 +34,7 @@ static void bit(int b,int on){ int p=pts(),v=sget(SB); put_(p,on?v|b:v&~b); }
 static struct{
     int st; unsigned t,t2; int armed,obj[6],ped[3],mod[12],nmod,anim,ctrl,fire,blip[NKAPI],door,col; int ui,sel; unsigned u0; int music; unsigned m0;
     float ang,a0,a1; int field,spun; int pun,hit,pwep; unsigned dn; int danced,hello,falls; unsigned cf; unsigned fan;
-    int job,jobtold; unsigned jobt,autot; int carm,cartry; unsigned cart; const char* msg; unsigned msgt; int msgok; int near_; int bye; int kfade,kwant,kview,kknown,kmet; unsigned kt; float cam[6]; }R={.job=-1};
+    int carm,cartry; unsigned cart; const char* msg; unsigned msgt; int msgok; int near_; int bye; int kfade,kwant,kview,kknown,kmet; unsigned kt; float cam[6]; }R;
 static const short NEED[]={M_ODA,M_CAM,M_HEYKEL,M_CARK,M_TOP,M_PIST1,M_PIST2,155,13,188};
 #define NNEED ((int)(sizeof NEED/sizeof*NEED))
 static void ctrl(int on){ if(on){ if(R.ctrl) op(0x1B4,"ii",0,1); R.ctrl=0; } else if(!R.ctrl){ op(0x1B4,"ii",0,0); R.ctrl=1; } }
@@ -45,7 +45,7 @@ static void clear_things(void){
     int i; if(R.ui==UI_RAF) ui_close(); shelf_clear(); if(wait_gun){ tfree(wait_gun); wait_gun=0; pts_add(wait_p); } for(i=0;i<6;i++) if(R.obj[i]){ op(0x108,"i",R.obj[i]); R.obj[i]=0; } for(i=0;i<3;i++) if(R.ped[i]){ op(0x9B,"i",R.ped[i]); R.ped[i]=0; }
     for(i=0;i<R.nmod;i++) tfree(R.mod[i]); R.nmod=0; if(R.anim){ R.anim=0; anim_off("DANCING"); } if(R.music){ music(0); R.music=0; }
     if(R.col){ op(0x4FA,"i",0); R.col=0; } if(R.fire){ op(0x881,"ii",0,1); R.fire=0; } ui_close(); }
-static void oda_forget(void){ if(R.music) music(0); memset(&R,0,sizeof R); R.job=-1; wait_gun=0; }          /* another game was loaded: nothing of ours exists any more */
+static void oda_forget(void){ if(R.music) music(0); memset(&R,0,sizeof R); wait_gun=0; }          /* another game was loaded: nothing of ours exists any more */
 /* ---- shop ------------------------------------------------------------------------------------------------------------- */
 enum{I_MINI,I_ROKET,I_CEPH,I_DOLU2,I_CANP,I_ZIRH,I_NEFES,I_SARJ,I_ATES,I_USTA,I_JET,I_ARAC,NIT};
 static const struct{const char *n,*d;short p;short b;}IT[NIT]={
@@ -59,7 +59,7 @@ static void tell(const char* t,int ok){ R.msg=t; R.msgt=g.now; R.msgok=ok; sound
 static int ammo_all(void){ int t[13],n=guns(t,13),i,c=0; for(i=0;i<n;i++){ int w=t[i],a=w==25||w==26||w==27?40:w<=18&&w>=16||w==39?5:w==33||w==34?30:w==35||w==36?5:w==37||w==38?250:w==30||w==31?150:w==28||w==29||w==32?200:w>=22&&w<=24?100:0; if(a){ op(0x1B2,"iii",g.ped,w,a); c++; } } return c; }
 static void refill(void){ op(0x223,"ii",g.ped,(int)g.maxhp); op(0x35F,"ii",g.ped,bits()&B_ZIRH?150:100); }
 static void buy(int i){
-    int p=price(i),n; if(owned(i)){ tell(i==I_JET||i==I_ARAC?"Bunu zaten aldın: dışarıda seni bekliyor.":"Bunu zaten aldın.",0); return; } if(pts()<p){ tell("Puanın yetmiyor. Ek görev yap, yine gel.",0); return; } if(wait_gun){ tell("Bir saniye, silahın hazırlanıyor.",0); return; }
+    int p=price(i),n; if(owned(i)){ tell(i==I_JET||i==I_ARAC?"Bunu zaten aldın: dışarıda seni bekliyor.":"Bunu zaten aldın.",0); return; } if(pts()<p){ tell("Puanın yetmiyor. Ana görev bitir, yine gel.",0); return; } if(wait_gun){ tell("Bir saniye, silahın hazırlanıyor.",0); return; }
     switch(i){
         case I_MINI: wait_gun=362; wait_wep=38; wait_ammo=500; break; case I_ROKET: wait_gun=359; wait_wep=35; wait_ammo=15; break;
         case I_CEPH: n=ammo_all(); if(!n){ tell("Üzerinde mermi alacak silah yok.",0); return; } break; case I_DOLU2: refill(); break;
@@ -96,7 +96,7 @@ static void gard_news(void){                                                 /* 
     strcpy(t,"Hayran odasındaki gardıropta yeni kıyafet: "); e=t+strlen(t); for(i=1;i<=NKI;i++) if(m>>i&1&&!(R.kmet>>i&1)){ if(*e) strcat(t,", "); strcat(t,KI[i].n); } strcat(t,"."); R.kmet=m; sub("GARDIROP",t,1); }
 /* ---- wheel: ten fields, clockwise from the top ---------------------------------------------------------------------------- */
 static const unsigned char WG[10]={3,14,14,10,9,14,14,10,5,7};
-static void wheel_go(void){ int r=rnd(100),k=0; if(pts()<5){ tell("Çevirmek 5 puan. Önce biraz ek görev yap.",0); return; } pts_add(-5); while(k<9&&r>=WG[k]) r-=WG[k++]; R.field=k; R.a0=fmodf(R.ang,360); R.a1=R.a0-fmodf(R.a0,360)-360*5-36.f*k+(rnd(25)-12); R.spun=1; R.u0=g.now; R.msg=0; sound(1150); }
+static void wheel_go(void){ int r=rnd(100),k=0; if(pts()<5){ tell("Çevirmek 5 puan. Ana görevler puan verir.",0); return; } pts_add(-5); while(k<9&&r>=WG[k]) r-=WG[k++]; R.field=k; R.a0=fmodf(R.ang,360); R.a1=R.a0-fmodf(R.a0,360)-360*5-36.f*k+(rnd(25)-12); R.spun=1; R.u0=g.now; R.msg=0; sound(1150); }
 static void wheel_end(void){ static const short W[10]={25,0,5,-1,10,0,5,-2,15,-3}; static const char* N[10]={"+25 puan! Büyük ödül!","Boş. Olur böyle şeyler.","+5 puan: paranı çıkardın.","Zırhın doldu.","+10 puan!","Boş. Çark bugün nazlı.","+5 puan: paranı çıkardın.","Canın doldu.","+15 puan! Şanslı gün.","Cephanen yenilendi."}; int v=W[R.field];
     R.spun=0; R.ang=R.a1; if(v>0) pts_add(v); if(v==-1) op(0x35F,"ii",g.ped,bits()&B_ZIRH?150:100); if(v==-2) op(0x223,"ii",g.ped,(int)g.maxhp); if(v==-3&&!ammo_all()){ pts_add(5); tell("Silahın yok, yerine +5 puan.",1); return; } tell(N[R.field],v!=0); if(v==25) R.cf=g.now; }
 /* ---- the arcade game ---------------------------------------------------------------------------------------------------------- */
@@ -116,27 +116,9 @@ static void arc_run(void){
     for(k=0;k<32;k++) if((A.al>>k&1)&&AEY(k/8)>.88f) A.lives=0;
     if(!A.al){ A.wave++; A.score+=50; arc_wave(); sound(1058); }
     if(A.lives<=0){ A.over=1; sound(1139); if(A.score>sget(SA)) sset(SA,A.score); if(A.score>=400&&!(bits()&B_ATARI)){ bit(B_ATARI,1); pts_add(10); tell("400 skoru geçtin: +10 puan!",1); } } }
-/* ---- jobs from the board: the same tasks as in the missions, but in the free city -------------------------------------------------------- */
-static BEAT jobs[7]={
-    {-1,-1,K_TASK,T_PAKET,C_DRIVE,0,0,1582,0,5,0,0,0,0,"Kurye Necati","Bugün kuryem hasta. Pizzaları sen at.","Kırmızı işaretlerin yanından geçerken E ile pizza at: 5 isabet.","Beş kapı, beş sıcak pizza.","Pizzalar kaldırımda kaldı.",9,0,240},
-    {-1,-1,K_TASK,T_YUK,C_DRIVE,0,0,0,130,0,0,0,0,520,"Kurye Necati","Üç katlı doğum günü pastası! Sakın eğme.","Pastayı işarete kadar sert dönmeden, çarpmadan götür.","Mumlar bile yerinde.","Pasta artık tek katlı.",10,0,260},
-    {-1,-1,K_TASK,T_DRIFT,C_CAR,0,0,8,0,0,0,0,0,0,"İş panosu","Biri lastik izi görmek istiyor.","El freniyle kaydır: toplam 8 saniye drift yap.","Asfalt hatıra kaldı.","Lastikler sapasağlam.",6},
-    {-1,-1,K_TASK,T_ROTA,C_DRIVE,0,0,190,22,9,0,0,0,0,"İş panosu","Şehir turu: süre az, köşe çok.","Süre bitmeden 9 kırmızı noktadan sırayla geç.","Şehir avucunun içinde.","Son köşe seni bekliyordu.",10},
-    {-1,-1,K_TASK,T_ESCAPE,C_DRIVE,0,0,412,102,1,0,0,0,0,"İş panosu","Bu işin bir kusuru var: peşine Ballas takılacak.","Peşindeki arabayı atlat: aranı iyice aç.","İzini kaybettirdin.","Ballas seni bırakmadı.",10},
-    {-1,-1,K_TASK,T_HUNT,C_DRIVE,0,0,439,29,100,0,0,0,0,"Kurye Necati","Biri pizza motorumu değil, pizzamı çaldı!","Pizza hırsızının arabasına çarp ve onu durdur.","Pizza kurtuldu. Bir dilimi eksik.","Hırsız pizzayı yedi bile.",12},
-    {-1,-1,K_TASK,T_RIVAL,C_DRIVE,0,0,448,155,0,0,0,0,0,"Kurye Necati","Yarışalım! Kaybeden pizza ısmarlar.","İşaretli yere Kurye Necati'den önce var.","Pizza Necati'den.","Pizza senden. Necati sucuklu sever.",12}};
-static const char* const JN[7]={"Kapılara pizza at","Pastayı sarsmadan taşı","8 saniye drift yap","9 noktalı şehir turu","Ballas'ı atlat","Pizza hırsızını durdur","Kurye Necati ile yarış"};
-static void job_run(void){                                        /* outside, no mission: start what was taken from the board */
-    static const float G[4][3]={{2490,-1668,13},{320,-1800,4.5f},{-2031,178,28},{2027,1008,10.8f}}; BEAT* b; int i,f; float best=1e9f;
-    if(T.b||U.sum||U.card>1||onmis()||!g.playing||g.area){ if(R.jobt<g.now+2500) R.jobt=g.now+2500; return; }
-    if(R.job<0){ if((bits()&B_OTO)&&g.drv&&g.kind<=2&&g.kind>0){ if(!R.autot) R.autot=g.now+SEC(200); if(g.now>R.autot){ R.autot=0; R.job=rnd(7); R.jobt=g.now; R.jobtold=1; } } return; }
-    if(g.now<R.jobt||nq||U.st) return; b=jobs+R.job;
-    if(b->type==T_RIVAL) for(i=0;i<4;i++){ float d=d2(G[i][0],G[i][1]); if(d>600&&d<best){ best=d; b->x=G[i][0]; b->y=G[i][1]; b->z=G[i][2]; } }
-    f=fits(b); if(f<0){ R.job=-1; return; } if(!f){ if(!R.jobtold){ R.jobtold=1; sub("İŞ PANOSU",b->cond==C_CAR?"İşin hazır: bir arabaya bin, başlasın.":"İşin hazır: bir araca bin, başlasın.",0); } return; }
-    R.job=-1; R.autot=0; start(b); }
 /* ---- things in the room --------------------------------------------------------------------------------------------------------------------- */
 static const struct{float x,y,r;const char* t;}SPOT[]={
-    {0,2.45f,1.5f,"Puan dükkânı"},{5.5f,3.05f,1.35f,"Çarkı çevir (5 puan)"},{5.1f,.75f,1.1f,"Yumruk at"},{2.25f,-4.6f,1.25f,"Ek görev panosu"},{-5.8f,2.35f,1.2f,""},{-4.4f,-2.5f,2.0f,"Dans et"},{0,-.9f,2.1f,"Heykele selam ver"},{5.4f,-4.15f,1.6f,"Topal Saldırıyor oyna"},{-1.75f,-4.55f,1.05f,"Figürlere bak"},{5.25f,7.35f,1.35f,"Gardırop"},{-6.2f,-2.73f,1.35f,"Koleksiyona bak"}};
+    {0,2.45f,1.5f,"Puan dükkânı"},{5.5f,3.05f,1.35f,"Çarkı çevir (5 puan)"},{5.1f,.75f,1.1f,"Yumruk at"},{2.25f,-4.6f,1.25f,"Puan panosu"},{-5.8f,2.35f,1.2f,""},{-4.4f,-2.5f,2.0f,"Dans et"},{0,-.9f,2.1f,"Heykele selam ver"},{5.4f,-4.15f,1.6f,"Topal Saldırıyor oyna"},{-1.75f,-4.55f,1.05f,"Figürlere bak"},{5.25f,7.35f,1.35f,"Gardırop"},{-6.2f,-2.73f,1.35f,"Koleksiyona bak"}};
 #define NSPOT ((int)(sizeof SPOT/sizeof*SPOT))
 static const char* const MUZ[4]={"Müziği aç","Sıradaki: Mor Neon","Sıradaki: Yeşil Sokak","Müziği kapat"};
 static void mkobj(int k,int model,float x,float y,float z){ if(R.obj[k]||!tload(model)) return; op(0x29B,"ifffI",model,RX+x,RY+y,RZ+z,&R.obj[k]); if(R.obj[k]){ op(0x566,"ii",R.obj[k],RAREA); op(0x382,"ii",R.obj[k],model==M_KILIT); } }
@@ -162,12 +144,11 @@ static void use(int s){
         case 9: R.ui=UI_GARD; R.sel=worn(); R.kfade=R.kview=0; ctrl(0); sound(1083); at_(RX+5.25f,RY+7.6f,RZ+.05f,131); gard_cam(1); break;
         case 10: R.ui=UI_RAF; ctrl(0); sound(1083); at_(RX-5.6f,RY+.35f,RZ+.05f,157); shelf_view(1); shelf_cam(); } }
 static void ui_run(void){
-    int up=g.kup,dn=g.kdn,n=R.ui==UI_PANO?8:R.ui==UI_GARD?NKI+1:NIT;
+    int up=g.kup,dn=g.kdn,n=R.ui==UI_GARD?NKI+1:NIT;
     switch(R.ui){
-        case UI_DUKKAN: case UI_PANO: if(up||dn){ R.sel=(R.sel+(dn?1:n-1))%n; sound(1083); } if(g.kb){ ui_close(); return; } if(!g.ku) return;
-            if(R.ui==UI_DUKKAN)buy(R.sel);
-            else if(R.sel==7){ int on=!(bits()&B_OTO); bit(B_OTO,on); tell(on?"Yolda sürerken ara sıra iş gelecek.":"Yolda iş gelmeyecek.",1); }
-            else{ R.job=R.sel; R.jobt=0; R.jobtold=0; ui_close(); say1("İŞ PANOSU","İş senin. Dışarı çık, bir araca bin, başlasın."); sound(1058); } return;
+        case UI_PANO: if(g.kb||g.ku) ui_close(); return;
+        case UI_DUKKAN: if(up||dn){ R.sel=(R.sel+(dn?1:n-1))%n; sound(1083); } if(g.kb){ ui_close(); return; } if(!g.ku) return;
+            buy(R.sel); return;
         case UI_GARD: gard_run(); if(R.kfade) return; if(up||dn){ R.sel=(R.sel+(dn?1:n-1))%n; gard_view(R.sel); sound(1083); } if(g.kb){ ui_close(); return; } if(g.ku) gard_pick(R.sel); return;
         case UI_RAF: shelf_cam(); if(g.kb||g.ku){ sound(1084); ui_close(); at_(RX-5.8f,RY-2.73f,RZ+.05f,90); } return;
         case UI_CARK: wheel_cam(); if(R.spun){ float k=(g.now-R.u0)/5200.f,p=R.ang; if(k>=1){ wheel_end(); R.u0=g.now; return; } R.ang=R.a0+(R.a1-R.a0)*(1-(1-k)*(1-k)*(1-k)); if((int)floorf(p/36)!=(int)floorf(R.ang/36)) sound(1083); return; }
@@ -185,7 +166,7 @@ static void inside(void){
     i=(int)bt&1; if(i!=R.bye){ R.bye=i; if(R.obj[3]) op(0x750,"ii",R.obj[3],i); if(R.obj[4]) op(0x750,"ii",R.obj[4],!i); } if(g.now>R.fan) fans_dance();
     for(i=0;i<10;i++){ float a=i*.6283f+g.now*.0006f,r=1.1f+.75f*(i%3)+.3f*sinf(g.now*.0011f+i),x=-4.4f+cosf(a)*r,y=-2.5f+sinf(a)*r; if(x>-6.9f&&y>-5.4f) glow(22+i,RX+x,RY+y,RZ+.17f,.22f,i%3==0?230:70,i%3==1?230:90,i%3==2?240:150); }
     confetti(); if(wait_gun&&tload(wait_gun)){ op(0x1B2,"iii",g.ped,wait_wep,wait_ammo); tfree(wait_gun); wait_gun=0; }
-    if(!R.hello&&g.now-R.t>900){ R.hello=1; if(!(bits()&B_ILK)){ bit(B_ILK,1); pts_add(20); sub("Kurye Necati","Hayran odasına hoş geldin! İlk ziyarete 20 puan hediye.",0); sub("Kurye Necati","Ek görevlerden puan topla, tezgâhta harca. Minigun bile var.",0); sound(1058); } else { static const char* H[4]={"Yine mi sen? Güzel, dükkân açık.","Hoş geldin! Çark seni bekliyor.","Ayakkabılar kalsın, zemin alışık.","Panoda yeni işler var."}; sub("Kurye Necati",H[rnd(4)],0); } }
+    if(!R.hello&&g.now-R.t>900){ R.hello=1; if(!(bits()&B_ILK)){ bit(B_ILK,1); pts_add(20); sub("Kurye Necati","Hayran odasına hoş geldin! İlk ziyarete 20 puan hediye.",0); sub("Kurye Necati","Bitirdiğin her ana görev puan verir, tezgâhta harca. Minigun bile var.",0); sound(1058); } else { static const char* H[4]={"Yine mi sen? Güzel, dükkân açık.","Hoş geldin! Çark seni bekliyor.","Ayakkabılar kalsın, zemin alışık.","Panoda yeni işler var."}; sub("Kurye Necati",H[rnd(4)],0); } }
     if(R.ui){ R.near_=-1; ui_run(); return; }
     d=sqrtf(rx()*rx()+(ry()+5.1f)*(ry()+5.1f)); if(d>1.5f) R.armed=1; if(R.armed&&d<.85f&&!wait_gun){ R.st=4; R.t=g.now; ctrl(0); op(0x16A,"ii",400,0); return; }
     for(i=0;i<8;i++){ float a=i*.785f+g.now*.001f; glow(32+i,RX+cosf(a)*.5f,RY-5.05f+sinf(a)*.28f,RZ+.1f,.2f,255,190,60); }

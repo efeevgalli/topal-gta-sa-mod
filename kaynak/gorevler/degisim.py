@@ -228,19 +228,17 @@ D(12,Z('INT2_O',
 D(13,Z('HOOD3_B',
   KONUS('sweet_boya',105,(2351,-1542),0,'Sweet','Boyamız bitiyor. Bizim çocuk saklamış, güvenini kazan.','İşaretli yerdeki Grove üyesiyle konuş ve boyayı iste.','Boyalar arka tarafta.','Çocuk seni tanımadı.'),
   TASI(KOLI,3,None,'Sweet','Kutuları arabanın yanına taşı, ben motoru sıcak tutarım.','3 boya kutusunu tek tek al ve kırmızı işarete bırak.','Boyalar tamam.','Kutular ortada kaldı!'),
-  SIZ(102,0,2,(2372,-1488),'Sweet','İleride iki Ballas nöbette. Boyaları görmesinler.','Eğilerek yürü, sarı ışıkların önüne geçme ve işarete var.','Kimse görmedi. Şimdi duvarlara!','Nöbetçiler ayakta kaldı.')))
+  SIZ(102,0,2,(2372,-1488),'Sweet','İleride iki Ballas nöbette. Boyaları görmesinler.','Nöbetçilere görünmeden işarete var. Eğil, arkalarından geç.','Kimse görmedi. Şimdi duvarlara!','Nöbetçiler ayakta kaldı.')))
 D(14,Z('SW1B_1',
   BUL(TELEFONDA,(2239,-1653),'Ryder','Torbacının adamı bu sokakta, sürekli telefonla konuşur.','Kalabalıkta telefonla konuşan adamı bul ve E\'ye bas.','İşte o!','Adam kalabalığa karıştı.'),
   SORGU(19,0,None,'Ryder','Numarayı söylemiyor. Biraz ikna et, ama öldürme!','Yumruklarınla direncini kır. Silah kullanma, sağ lazım.','Tamam tamam! Numara dört haneli...','Ölüler konuşmaz! Yeni birini bulduk.'),
   TUSLA('torbaci','Ryder','Numara 555 %s. Unutma, bir kere söylüyorum!','Telefonu aç, 555\'ten sonraki 4 rakamı çevir ve kapıyı açtır.','Kapı açık, şimdi torbacının evine.','Torbacı kuşkulandı!','A'),to=(2171,-1676)))
 D(15,Z('TWAR2_C',
   YAKIT(42,4,'Sweet','Depo delinmiş, benzin akıyor! Öndeki kamyon yola bidon düşürüyor, topla!','Yakıt bitmeden yoldaki 4 benzin bidonunu topla.','Depo dolu, delik tıkalı.','Benzin bitti! Bidonlarla baştan.','Z'),
-  SORU('smoke_ezber','Big Smoke','Siparişimi iyi dinle, sonra soracağım.','Big Smoke\'un siparişini aklında tut ve doğru yanıtı ver.','Sipariş ezberde.','Big Smoke küstü. Baştan!'),
-  ROTA(150,17,6,'Ryder','Smoke açlıktan bayılacak, bas gaza!','Süre bitmeden 6 kırmızı noktadan sırayla geç.','Koku geliyor, az kaldı!','Smoke bayıldı bayılacak!')),arac={412:566})
+  SORU('smoke_ezber','Big Smoke','Siparişimi iyi dinle, sonra soracağım.','Big Smoke\'un siparişini aklında tut ve doğru yanıtı ver.','Sipariş ezberde.','Big Smoke küstü. Baştan!')),arac={412:566})
 D(17,Z('SWE4_01',
   TAKIP(492,107,22,'Sweet','Gözcümüz Ballas\'ın yerini biliyor, arabasını takip et.','Gözcünün arabasını 22 saniye takip et: çarpma, uzaklaşma.','Yeri öğrendik.','Gözcüyü kaybettik!'),
-  FOTO(102,104,2,(1965,-1752),'Sweet','Önce kim var kim yok görelim. Uzaktan fotoğrafla.','Telefonun kamerasıyla 2 Ballas üyesinin fotoğrafını çek. Fazla yaklaşma.','Yüzler belli, kaçacak yerleri yok.','Seni fark ettiler, dağıldılar.'),
-  DEVRIYE(566,102,3,(2082,-1831),'Sweet','Devriyeleri dolaşıyor. Aralarından süzül.','Işık çemberlerine girme: yavaşlayınca çemberler küçülür.','Kapıya dayandık. Pencereler açılsın!','Devriye seni tanıdı!'),to=(2075,-1831)),saat=22)
+  FOTO(102,104,2,(1965,-1752),'Sweet','Önce kim var kim yok görelim. Uzaktan fotoğrafla.','Telefonun kamerasıyla 2 Ballas üyesinin fotoğrafını çek. Fazla yaklaşma.','Yüzler belli, kaçacak yerleri yok.','Seni fark ettiler, dağıldılar.'),to=(2075,-1831)),saat=22)
 D(18,arac={405:566},hava=YAGMUR)
 D(19,Z('S6_03',
   YUK(130,(1961,-1810),'Sweet','Boya daha kurumadı! Savrulma, sıçrama, çarpma.','Alçak arabayı işarete yumuşak sür: sert viraj boyayı bozar.','Boya ayna gibi.','Boya aktı! Bir kat daha sürdüler, baştan.'),
@@ -265,8 +263,7 @@ D(23,Z('CSH3_1',
   SIFRE(3,6,(2245.98,-2197.09,12.29,45),'Pulaski','Liman kapısında tuş takımı var. Sırasını çöz.','1-6 arası 3 farklı rakam. Yeşil doğru yer, sarı yanlış yer.','Liman kapısı açıldı.','Tuş takımı kilitlendi, sıfırlanıyor.')),arac={429:415})
 D(24,Z('GUNS124',
   NABIZ(12,None,'Ryder','Şşşt! Polis arabası geçiyor. Nefesini tut!','Kalp atışı çizgiye gelince Enter ya da Boşluk: sakin kal.','Geçti... Kimse duymadı.','Nefesin seni ele verdi!'),
-  DEVRIYE(596,280,3,(2742,-2004),'Ryder','Albayın evinden sonra devriyeler çoğaldı. Yavaş!','Polis çemberlerine girmeden işarete var. Yavaşken çember küçülür.','Devriyeler uyuyor. Depoya geldik.','Polis kamyonu fark etti!'),
-  TASI(CEPHANE,3,None,'Ryder','Depo dolu, önce yer açalım. Şu üç sandığı kenara al.','3 silah sandığını tek tek taşı ve kırmızı işarete bırak.','Yer açıldı, silahlar içeri.','Sandıklar ortada kaldı!')))
+  TASI(CEPHANE,3,(2742,-2004),'Ryder','Depo dolu, önce yer açalım. Şu üç sandığı kenara al.','3 silah sandığını tek tek taşı ve kırmızı işarete bırak.','Yer açıldı, silahlar içeri.','Sandıklar ortada kaldı!')))
 D(25,Z('RYD3101',
   PAKET(SANDIK,3,'Ryder','Bizim çocuklar yol kenarında bekliyor. Sandıkları at!','Kırmızı işaretlerin yanından geçerken E ile sandık at: 3 isabet.','Sandıklar yerini buldu.','Sandıklar yola saçıldı!'),
   KONVOY(492,105,2,467,109,'Ryder','LB\'nin arabası silah dolu ve Vagos peşinde! Koru onu.','LB\'nin arabasını koru: iki Vagos arabasını durdur.','LB kurtuldu, sana borçlu.','LB\'yi kaybettik! Yeni araba yolladı.'),
@@ -284,8 +281,7 @@ D(28,Z(('SMK2_2','SMK2_15'),
   PARK((2404,-1891),'Big Smoke','Willowfield\'daki dükkâna çek. Kapıya tam yanaş!','Cluckin\' Bell\'in önündeki dört ışığın ortasına düz park et.','Paketler bagajda.','Paketçi sana kızdı, tekrar yanaş.'),
   YUK(220,(2444,-1978),'Big Smoke','Gazozlar açık! Bir damla dökülürse inerim.','Buluşma yerine kadar gazozları dökmeden, yumuşak sür.','Bir damla bile dökülmedi. Buluşma yeri burası.','Gazoz koltukta! Yenisini aldık, baştan.')),arac={405:467})
 D(29,Z('SMK3_1',
-  ROTA(170,20,7,'Big Smoke','Tren bizi beklemez! Kestirmeyi göstereyim.','Süre bitmeden 7 kırmızı noktadan sırayla geç.','Tam vaktinde.','Bu hızla treni kaçırırız! Baştan.'),
-  SIZ(108,22,3,(1790,-1890),'Big Smoke','İstasyonun çevresinde Vagos gözcüleri var. Sessiz ol.','Gözcülerin sarı ışığına girmeden işarete var. Eğilmek yardım eder.','Gözcüler bir şey görmedi.','Gözcüler seni bekliyor.'),
+  SIZ(108,22,3,(1790,-1890),'Big Smoke','İstasyonun çevresinde Vagos gözcüleri var. Sessiz ol.','Gözcülere görünmeden işarete var. Eğil, arkalarından geç.','Gözcüler bir şey görmedi.','Gözcüler seni bekliyor.'),
   FOTO(109,173,2,(1770,-1908),'Big Smoke','Vagos ile Rifa bir arada! Bunun kanıtı lazım.','Telefonun kamerasıyla ikisinin de fotoğrafını çek. Fazla yaklaşma.','Kanıt cebimizde, şimdi istasyona.','Seni görüp ayrıldılar.','A')))
 D(30,Z('DGS1_1',
   GELEN('bomba','TELEFON','Bilinmeyen numara arıyor...','Telefonu T ile aç, Enter\'la yanıtla.','Altında bomba var. Sakın yavaşlama!','Adam gülerek kapattı, tekrar arıyor.'),
@@ -309,8 +305,7 @@ D(38,hava=YAGMUR)
 # ================================================================ countryside ================================================
 D(39,Z('BCR1_18',
   KONUS('oduncu',161,(-2399,-2094),2,'Tenpenny','Dağda bir oduncu var, her şeyi görür. Sor.','Oduncuyla konuş ve muhbirin kulübesini öğren.','Ajanların telsizini takip etmen gerek.','Oduncu baltasına sarıldı!'),
-  SINYAL(170,0,0,(-2625,-2010),'Tenpenny','FBI telsizi cızırdıyor. Sinyale yaklaş.','Telefonun sinyal göstergesiyle telsizin yerini bul.','Telsiz araçtan geliyormuş: yolda devriyeler var.','Sinyal kayboldu.'),
-  DEVRIYE(490,286,3,(-2773,-1782),'Tenpenny','Siste farları göremezsin. Çemberlere dikkat et.','Ajan araçlarının çemberine girmeden işarete var.','Dağın arkasındasın, kulübe tepede.','Ajanlar seni fark etti!')),hava=SIS)
+  SINYAL(170,0,0,(-2625,-2010),'Tenpenny','FBI telsizi cızırdıyor. Sinyale yaklaş.','Telefonun sinyal göstergesiyle telsizin yerini bul.','Telsiz buradaymış. Kulübe tepede.','Sinyal kayboldu.')),hava=SIS)
 D(41,Z('CAT112',
   POLIS(3,'Catalina','Polis! Güzel, canım sıkılmıştı.','3 yıldızın hepsinden kurtul: gözden kaybol ya da Pay \'n\' Spray\'e gir.','Sirenler sustu.','Polis hâlâ peşinde!'),
   SORU('catalina','Catalina','Sana bir şey soracağım. YANLIŞ YANITLAMA!','Catalina\'ya sinirlenmeyeceği yanıtları ver.','Catalina gülümsedi. Bu daha korkutucu.','Catalina küplere bindi. Baştan!'),
@@ -323,7 +318,7 @@ D(43,Z('CAT3_05',
 D(44,saat=22)
 D(46,Z('TRU1_1',
   ARA('truth_ara','İPUCU','The Truth çiftliğin sırrını yalnızca telefonda anlatır.','Telefonu T ile aç, rehberde The Truth\'u bul ve bilmecelerini yanıtla.','Çitin dibinden, sessizce.','Evren hattı kesti. Tekrar ara.'),
-  SIZ(161,25,3,(-1030,-1390),'The Truth','Bitki gibi ol, dostum. Bitkileri kimse fark etmez.','Çiftçilerin sarı ışığına girmeden işarete var. Eğil ve bekle.','Rüzgâr gibi geçtin.','Çiftçiler tüfeklerine sarıldı.'),
+  SIZ(161,25,3,(-1030,-1390),'The Truth','Bitki gibi ol, dostum. Bitkileri kimse fark etmez.','Çiftçilere görünmeden işarete var. Eğil, arkalarından geç.','Rüzgâr gibi geçtin.','Çiftçiler tüfeklerine sarıldı.'),
   TASI(BIDON,3,None,'The Truth','Biçerdöver susuz kalmış. Bidonları bir araya getir.','3 bidonu tek tek taşı ve kırmızı işarete bırak.','Biçerdöver doydu, seni bekliyor.','Bidonlar devrildi!'),to=(-1047,-1347)))
 D(47,Z('TRU2_12',
   YAKIT(46,4,'The Truth','Mothership susadı, dostum. Yola bidon bıraktım. Galiba.','Yakıt bitmeden yoldaki 4 bidonu topla.','Mothership yeniden mutlu.','Mothership küstü. Tekrar denerse affeder.','Z'),
@@ -373,7 +368,6 @@ D(64,Z('SYN5_02',
 D(65,arac={521:581})
 D(66,Z('DRI2_25',
   KONUS('saglikci',276,(-2606.6,602.5),0,'Toreno','T-Bone iyi görünmüyor. Hastanenin önünde bekle, bir tanıdığım var.','Hastanenin önündeki sağlık görevlisiyle konuş, polisi karıştırmasın.','Pansuman tamam. On dakikan var.','Sağlıkçı korktu.'),
-  ROTA(150,20,5,'T-Bone','Hızlı git... ama ölmeyeyim!','Süre bitmeden 5 kırmızı noktadan sırayla geç.','T-Bone hâlâ küfrediyor, demek ki iyi.','T-Bone bayıldı! Uyandı, baştan.'),
   SORU('toreno_kizgin','Toreno','Bir dakika. Sen kimsin?','Toreno\'yu dinle ve 1, 2, 3 tuşlarıyla yanıt ver.','Toreno ikna oldu. Kulübe!','Toreno sana güvenmedi. Baştan!'),to=(-2623,1410)))
 D(67,Z('STL1_06',
   POLIS(2,'Cesar','Arabanın sahibi polise haber vermiş kardeş!','2 yıldızdan kurtul: gözden kaybol ya da Pay \'n\' Spray\'e gir.','Sirenler uzaklaştı.','Polis hâlâ peşinde!'),
@@ -410,19 +404,17 @@ D(88,Z('CAS4_01',
   SINYAL(120,0,0,(-713.75,2327.75),'Rosenberg','Paul\'ün telefonu çalıyor! Sinyali bul!','Telefonun sinyal göstergesiyle telefonu bul.','Telefon bir kaktüsün dibindeymiş. Onlar yakında.','Sinyal çölde kayboldu.'),at=5016,post=1,to=(-735,2398)))
 D(89,Z('CAS5_00',
   TUSLA('hastane','Woozie','Hastane danışması 555 %s. Endişeli bir kuzen gibi konuş.','Telefonu aç, 4 rakamı çevir ve Johnny\'yi sor.','Üç ambulans birden çıkmış. Bu iyi değil.','Danışma kapattı, öbür hattı ara.'),
-  YANYANA(416,274,7,'Woozie','Bir ambulans yolda. Yanına yaklaş, içerideki sesi dinleyelim.','Ambulansın tam yanında toplam 7 saniye git. Çarpma!','Bunda yalnızca radyo çalıyor. Johnny bunda değil.','Ambulansı kaçırdın.'),
-  ROTA(180,24,7,'Woozie','Öbürleri hastaneye dönüyor. Onlardan önce var!','Süre bitmeden 7 kırmızı noktadan sırayla geç.','Yetiştin, hastane önünde.','Geç kaldın, bir tur daha.')))
+  YANYANA(416,274,7,'Woozie','Bir ambulans yolda. Yanına yaklaş, içerideki sesi dinleyelim.','Ambulansın tam yanında toplam 7 saniye git. Çarpma!','Bunda yalnızca radyo çalıyor. Johnny bunda değil.','Ambulansı kaçırdın.')))
 D(90,Z('CAS6_10',
   SORU('rosenberg','Rosenberg','Durum kötü! Çok kötü! Konuş benimle!','Rosenberg\'i sakinleştirecek yanıtları ver.','Rosenberg nefes alıyor.','Rosenberg çığlık attı. Baştan!'),
   NABIZ(18,None,'Rosenberg','Kalbim! Say, benimle birlikte say!','Rosenberg\'in kalp atışı çizgiye gelince Enter ya da Boşluk.','Nabız normal. Neredeyse.','Kalbi yine hızlandı!'),
   REIS('kasap',(971,2150),'Rosenberg','O KASAP! Mezbahanın kasabı! Ben arabada kalıyorum!','Kasap Toni\'yi yen: koşunca yana çekil, sersemleyince vur!','Kasap dükkânı kapattı. Mezbaha seni bekliyor.','Kasap satırını biliyor!','H'),at=713,to=(967,2161)))
 D(91,Z('CAS9_08',
-  SIZ(125,28,3,(1712,1640),'Salvatore','Uçağın anahtarı girişteki servis hangarında. Çevresinde Forelli\'nin adamları var.','Nöbetçilerin sarı ışığına girmeden işarete var. Eğilmek yardım eder.','Gölge gibiydin.','Nöbetçiler seni bekliyor.'),
+  SIZ(125,28,3,(1712,1640),'Salvatore','Uçağın anahtarı girişteki servis hangarında. Çevresinde Forelli\'nin adamları var.','Nöbetçilere görünmeden işarete var. Eğil, arkalarından geç.','Gölge gibiydin.','Nöbetçiler seni bekliyor.'),
   KILIT(4,(1689.75,1646.24,9.82,0),'Salvatore','Servis hangarının kilidi pahalıdır. Kilit ama sonuçta.','Servis hangarının kapısına yürü ve kilidi aç: çubuk yeşildeyken Enter.','Uçağın anahtarı sende.','Kilit başa sardı.'),
   HAFIZA(7,None,'Salvatore','Uçağın kalkış sırasını ezberle. Havada sorma şansın yok.','Kontrol ışıklarının sırasını ok tuşlarıyla tekrarla.','Kalkışa hazırsın, uçak pistin öbür ucundaki hangarda.','Yanlış düğme! Baştan.')))
 D(92,Z('CM10_1',
   ARA('salvatore',IP,'Salvatore son bir şey söylemek istiyor.','Telefonu T ile aç, rehberde Salvatore Leone\'yi bul ve ara.','Az konuş, çok dinle.','Salvatore kapattı. Tekrar ara, dikkatli ol.'),
-  DEVRIYE(490,286,3,(1719,1468),'Salvatore','Federaller havaalanı yolunda. Seni tanımasınlar.','Ajan araçlarının çemberine girmeden işarete var.','Kimse seni görmedi.','Federaller plakanı aldı!'),
   KSIFRE('-.-',(1724,1673),'Salvatore','Kapıdaki adam ritmi bekliyor.','İşaretli yerde kornayla ritmi çal: uzun, kısa, uzun.','Kapı açıldı, jet pistin ucunda.','Kapıcı başını çevirdi.')))
 D(93,saat=19,arac={402:560})
 D(94,saat=12)
@@ -447,7 +439,7 @@ D(104,Z('MAN3_05',
   KOVALA(566,103,2,45,'Sweet','Döndüğümü duymuşlar. Hoş geldin partisi!','45 saniye dayan ya da Ballas arabalarını patlat.','Sweet: "Özgürlüğün tadı bu."','Ballas hâlâ peşinizde!','Z')))
 D(106,Z('GM1_1',
   SORGU(103,0,(2209,-1532),'Sweet','Şu Ballas B Dup\'ın yerini biliyor. Konuştur ama öldürme.','Yumruklarınla direncini kır. Silah kullanma, sağ lazım.','B Dup\'ı "Davul" koruyormuş.','Ölüler konuşmaz! Bir tane daha bulduk.'),
-  SIZ(102,28,3,(2042,-1142),'Sweet','Glen Park\'ın arkasından dolaş. Uyandırma onları.','Nöbetçilerin sarı ışığına girmeden işarete var.','Kimse uyanmadı.','Nöbetçiler uyandı.'),
+  SIZ(102,28,3,(2042,-1142),'Sweet','Glen Park\'ın arkasından dolaş. Uyandırma onları.','Nöbetçilere görünmeden işarete var. Eğil, arkalarından geç.','Kimse uyanmadı.','Nöbetçiler uyandı.'),
   REIS('davul',(1992,-1168),'Sweet','Zurna Cemal\'in abisi! Kardeşinin hesabını soracak!','Davul Kemal\'i yen: önce korumalarını indir, sonra ona vur.','Zurna da sustu, davul da. Sıra Glen Park\'ta!','Davul hâlâ çalıyor!','H'),to=(1968,-1157)))
 D(107,Z('GR2_09',
   ARA('bigbear','Sweet','Big Bear ayağa kalkmış. Ara, adam toplasın.','Telefonu T ile aç, rehberde Big Bear\'ı bul ve ara.','On iki kişi geliyor!','Big Bear anlamadı, tekrar ara.'),
@@ -455,8 +447,7 @@ D(107,Z('GR2_09',
   KORU(106,102,28,6,(2110,-1648),'Sweet','Bizim çocuk yaralı! Ballas onu bitirmeden yetiş!','Yaralı Grove üyesini koru: saldıran 6 Ballas üyesini durdur.','Çocuk kurtuldu. Şimdi Idlewood\'u alalım.','Çocuğu kaybettik... Biri daha yardım istiyor!'),to=(2002,-1613)))
 D(108,Z('R1_01',
   AVLA(413,30,'Sweet','Yağmacılar mahallenin eşyalarını kaçırıyor!','Yağmacıların minibüsüne çarp ve onu durdur.','Eşyalar mahallede kaldı.','Minibüs kaçıyor!'),
-  YANGIN(3,4,(2370,-1177),'Sweet','Yangın çıkmış! Söndürmezsek bütün sokak gider.','4 kırmızı işarette E\'yi basılı tut ve alevleri söndür.','Yangın söndü, komşular evlerine dönüyor.','Alevler yeniden yükseldi!'),
-  DEVRIYE(566,103,3,(2420,-1640),'Sweet','Çeteler yolları tutmuş. Kavga etme, süzül.','Çete arabalarının çemberine girmeden işarete var.','Mahalle göründü.','Çete seni fark etti!'),at=1705,to=(2505,-1670)))
+  YANGIN(3,4,(2370,-1177),'Sweet','Yangın çıkmış! Söndürmezsek bütün sokak gider.','4 kırmızı işarette E\'yi basılı tut ve alevleri söndür.','Yangın söndü, komşular evlerine dönüyor.','Alevler yeniden yükseldi!'),at=1705,to=(2505,-1670)))
 D(109,Z('R2_13',
   GELEN('cesar_istasyon','TELEFON','Cesar arıyor, arkada silah sesleri var.','Telefonu T ile aç, Enter\'la yanıtla.','Yolu açmak sana kaldı.','Hat kesildi, Cesar tekrar arıyor.'),
   SAVUN(109,30,50,(1790,-1950),'Cesar','Köşeyi tut kardeş, bizimkiler geçene kadar!','Işık çemberinin içinde kal ve 50 saniye dayan.','Veteranolar geçti! Ama Çelik geliyor...','Köşe düştü! Toparlan kardeş.','A'),

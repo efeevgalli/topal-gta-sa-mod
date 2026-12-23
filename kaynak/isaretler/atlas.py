@@ -15,7 +15,7 @@ v=Z.sub(Z.rnd(Z.poly([(20,40),(64,84),(108,40),(108,62),(64,106),(20,62)]),2)); 
 def word(s,h,fillc=(255,255,255),st=5):
     f=F(h*4); w=f.getlength(s); im=Image.new('RGBA',(int(w)+st*8+8,h*4+st*8+h),(20,10,36,0)); d=ImageDraw.Draw(im); d.text((st*4+4,st*4+h//4),s,font=f,fill=fillc+(255,),stroke_width=st*4,stroke_fill=(20,10,36,255)); d.text((st*4+4,st*4+h//4),s,font=f,fill=fillc+(255,)); return im.resize((im.width//4,im.height//4),Image.LANCZOS),w/4
 for c in '0123456789m,k': g,w=word(c,48); put('g_'+{'m':'m',',':'v','k':'k'}.get(c,c),g,w)
-NM=['Gidilecek yer','Düşman','Düşman aracı','Dost','Görev aracı','Görev eşyası','İsteğe bağlı ek görev','İsteğe bağlı ek görev','Görev başlangıcı','İşaretli yer','Hedef']
+NM=['Gidilecek yer','Düşman','Düşman aracı','Dost','Görev aracı','Görev eşyası','Sokak olayı','Sokak olayı','Görev başlangıcı','İşaretli yer','Hedef']
 for i,s in enumerate(NM):
     if i==7: R.append(R[-1]); continue
     f=F(28*4,'SemiBold'); w=int(f.getlength(s)/4)+54+18; im=Image.new('RGBA',(w*4,44*4),(24,14,44,0)); d=ImageDraw.Draw(im); d.rounded_rectangle([2,2,w*4-3,44*4-3],16*4,fill=(24,14,44,216),outline=(120,86,190,235),width=7); d.text((54*4,21.5*4),s,font=f,fill=(255,255,255,255),anchor='lm'); put('ad%d'%i,im.resize((w,44),Image.LANCZOS))

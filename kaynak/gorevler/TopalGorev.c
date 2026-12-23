@@ -24,7 +24,7 @@ static int op(int id,const char* f,...){
         default: *p++=3; *(WORD*)p=(WORD)n; p+=2; kind[n]=*q; out[n]=va_arg(a,void*); *(int*)(S.b+0x3C+4*n)=0; n++; }
     va_end(a); r=runcmd(c); for(i=0;i<n;i++) *(int*)out[i]=*(int*)(S.b+0x3C+4*i); (void)kind; return r; }
 static void glow(int id,float x,float y,float z,float size,int r,int gr,int b){          /* fixed place per light: the game tells lights apart by it */
-    if(T.b){ int ek=!ISMAIN(T.b); if(r==72&&gr==214&&b>=240){ r=ek?214:255; gr=ek?160:186; b=ek?255:36; } else if(r==176&&gr==66){ r=ek?176:255; gr=ek?72:236; b=ek?255:170; } else if(ek&&r==255&&gr==190&&b==60){ r=176; gr=72; b=255; } }     /* same colours as the marks: gold is the way of the story, violet an extra */
+    if(T.b){ if(r==72&&gr==214&&b>=240){ r=214; gr=160; b=255; } else if(r==176&&gr==66) gr=72; else if(r==255&&gr==190&&b==60){ r=176; gr=72; b=255; } }     /* same colour as the marks: violet is what we added */
     BYTE *c=gcode[id%96],*p=c; *(WORD*)p=0x24F; p+=2; p=pf(p,x); p=pf(p,y); p=pf(p,z); p=pf(p,size); p=pi(p,9); p=pi(p,0); p=pi(p,r); p=pi(p,gr); p=pi(p,b); runcmd(c); }
 static BYTE mcode[8][64]; static void mark(int id,float x,float y,float z,float rad){       /* the game's own red column: it also knows its columns by the place of the command */
     BYTE *c=mcode[id&7],*p=c; *(WORD*)p=0xFE; p+=2; p=pi(p,g.ped); p=pf(p,x); p=pf(p,y); p=pf(p,z); p=pf(p,rad); p=pf(p,rad); p=pf(p,2.f); p=pi(p,1); runcmd(c); }
@@ -41,30 +41,16 @@ static void shove(float x,float y,float z){ float* v; if(!myveh) return; v=(floa
 static int svar(int gl,int i){ return gl?AT(int,0xA49960+i):AT(int,0xA48960+4*i); } static float svarf(int gl,int i){ return gl?AT(float,0xA49960+i):AT(float,0xA48960+4*i); }
 /* ---- things of the world that are given back only if nobody else changed them meanwhile ---------------------------------------------- */
 static void w_grav(float k){ (void)k; }
-static void w_time(float k){ if(k>0) AT(float,0xB7CB64)=k; else if(fabsf(AT(float,0xB7CB64)-.55f)<.001f) AT(float,0xB7CB64)=1; }
-static void w_traffic(float k){ static float was=-1; if(k>=0){ if(was<0) was=AT(float,0x8A5B20); AT(float,0x8A5B20)=k; } else if(was>=0){ if(AT(float,0x8A5B20)==0) AT(float,0x8A5B20)=was; was=-1; } }
-static void w_clock(int h){ int c=AT(BYTE,0xB70153); if(h<0||c==h||(c+23)%24==h) return; op(0xC0,"ii",h,0); }
 /* while a step is played the hour, the weather and the mission's own countdown stand still. The minute is never set back: the game takes that for a new hour and picks other weather */
-static void w_still(int on){ static int had; static BYTE was; if(on){ if(!had){ had=1; was=AT(BYTE,0xBA18D9); } AT(BYTE,0xBA18D9)=1; AT(DWORD,0xB70158)=AT(DWORD,0xB7CB84); { float v=AT(float,0xC8130C)-.02f; AT(float,0xC8130C)=v>0?v:0; } } else if(had){ had=0; AT(BYTE,0xBA18D9)=was; } }
 static void w_weather(int w){ if(w>=0) op(0x1B6,"i",w); else op(0x1B7,""); }
-/* ---- a freshly loaded mission: numbers are replaced, and every new step gets a small waiting loop of its own --------------------------- */
-static BYTE stub[8][80]; static int sgate[8],nst; static BYTE* sbase; static int lastpatch=-2; static void note(const char* f,...);
+/* ---- Zorluk=2: a freshly loaded mission gets less time --------------------------- */
+static int lastpatch=-2; static void note(const char* f,...);
 static unsigned crc32_(const BYTE* p,int n){ unsigned c=~0u; int k; while(n--){ c^=*p++; for(k=0;k<8;k++) c=c>>1^(0xEDB88320u&(0u-(c&1))); } return ~c; }
-static void gate_open(int g_);
-static BYTE* jmp_(BYTE* p,BYTE* to){ int v=-(int)(to-sbase); *p++=2; *p++=0; *p++=1; memcpy(p,&v,4); return p+4; }            /* negative = counted from the start of the mission */
 static int patch(BYTE* base){                                       /* 1 patched now, 0 nothing to do, -1 something looks different */
-    unsigned c=crc32_(base,64); int m,i,n=0,first=-1; for(m=0;m<NMIS&&sig[m]!=c;m++); if(m==NMIS) return 0;
-    for(i=0;i<NEDIT;i++) if(edits[i].mis==m&&(!edits[i].hard||opt_zor)){ if(first<0){ first=1; if(!memcmp(base+edits[i].at,edits[i].now,edits[i].len)) return 0; } if(memcmp(base+edits[i].at,edits[i].was,edits[i].len)) return -1; n++; }
-    for(i=0;i<NGATE;i++) if(gates[i].mis==m){ BYTE* p=base+gates[i].at; if(first<0){ first=1; if(p[0]==2&&p[1]==0&&p[2]==1) return 0; } if(memcmp(p,gates[i].was,8)) return -1; n++; }
-    if(!n||(char*)stub<(char*)base) return 0; sbase=base; nst=0;
-    for(i=0;i<NEDIT;i++) if(edits[i].mis==m&&(!edits[i].hard||opt_zor)) memcpy(base+edits[i].at,edits[i].now,edits[i].len);
-    for(i=0;i<NGATE&&nst<8;i++) if(gates[i].mis==m){ const GATE* G=gates+i; BYTE *q=base+G->at,*p=stub[nst],*w; memset(p,0,80); if(G->post){ memcpy(p,q,G->len); p+=G->len; } w=p; *p++=1; *p++=0; *p++=4; *p++=0; p=jmp_(p,w); if(!G->post){ memcpy(p,q,G->len); p+=G->len; } jmp_(p,q+G->len); jmp_(q,stub[nst]); sgate[nst++]=i; }
-    lastpatch=m; return 1; }
-static int gate_at(BYTE* ip);
-static void watch(BYTE* ip){                                        /* last resort: the mission stands at a new step but nobody is working on it */
-    static unsigned since; unsigned t=GetTickCount(); int k=gate_at(ip); static int was=-1; if(k<0||g.gate==k||k!=was){ was=k; since=t; return; } if(t-since>6000){ note("step %d let go\n",k); gate_open(k); since=t; } }
-static int gate_at(BYTE* ip){ int k; for(k=0;k<nst;k++){ int o=gates[sgate[k]].post?gates[sgate[k]].len:0; if(ip>=stub[k]+o&&ip<stub[k]+o+11) return sgate[k]; } return -1; }
-static void gate_open(int g_){ int k; for(k=0;k<nst;k++) if(sgate[k]==g_){ BYTE* w=stub[k]+(gates[g_].post?gates[g_].len:0); jmp_(w+4,w+11); } }
+    unsigned c=crc32_(base,64); int m,i,n=0; for(m=0;m<NMIS&&sig[m]!=c;m++); if(m==NMIS) return 0;
+    for(i=0;i<NEDIT;i++) if(edits[i].mis==m){ if(!n&&!memcmp(base+edits[i].at,edits[i].now,edits[i].len)) return 0; if(memcmp(base+edits[i].at,edits[i].was,edits[i].len)) return -1; n++; }
+    for(i=0;i<NEDIT;i++) if(edits[i].mis==m) memcpy(base+edits[i].at,edits[i].now,edits[i].len);
+    lastpatch=m; return n>0; }
 static int rnd(int n){ static unsigned r; if(!r) r=GetTickCount()|1; r=r*1103515245u+12345u; return n>0?(int)((r>>16)%(unsigned)n):0; }
 /* ---- the fan house: numbers in the save game (see SLOT), music of its own ------------------------------ */
 static void note(const char* f,...);
@@ -173,13 +159,10 @@ static void fest_music(float v){ static HANDLE th; if(v<0) v=0; if(v>1) v=1; fvo
 static int key(int vk){ return (GetAsyncKeyState(vk)&0x8000)&&*(DWORD*)0xC17054&&GetForegroundWindow()==*(HWND*)*(DWORD*)0xC17054; }
 static const char* txt(const char* k){ return ((const char*(__fastcall*)(void*,int,const char*))0x6A0050)((void*)0xC1B340,0,k); }
 static char lastpass[12];
-static void target(void){                                                     /* the mission's own yellow target on the radar */
-    int i; float best=0; g.tgt=0; for(i=0;i<175;i++){ DWORD t=0xBA86F0+0x28*i; BYTE d=AT(BYTE,t+0x26); if((d>>2&15)!=4||!(d&2)||AT(BYTE,t+0x24)||!(AT(BYTE,t+0x25)&2)||(AT(BYTE,t+0x25)&4)) continue;
-        { float x=AT(float,t+8),y=AT(float,t+12),r=d2(x,y); if(T.blip&&fabsf(x-T.ox)+fabsf(y-T.oy)<1) continue; if(r>best){ best=r; g.tx=x; g.ty=y; g.tgt=1; } } } }
 static int gather(void){
-    static const char* lasttxt; static int seen=-1,ph,pk,pj,still; char *p=AT(char*,PINFO),*s,*v,*m; float o[3]; int i,k,mi=-1; unsigned now=AT(unsigned,0xB7CB84);
-    if(!p||!*(char**)(p+0x14)) return 0; if(now<g.now||now-g.now>6000){ if(g.now) hard_reset(); lasttxt=0; seen=-1; } move_old(); g.dt=(now-g.now)*.001f; if(g.dt>.2f) g.dt=.2f; g.now=now; if(!g.now) g.now=1;
-    g.gate=-1; for(s=AT(char*,0xA8B42C),i=0;s&&i<200;s=*(char**)s,i++) if(s[0xDC]) for(k=0;k<NMIS;k++) if(!_strnicmp(s+8,mis[k].name,8)){ mi=k; g.gate=gate_at(*(BYTE**)(s+0x14)); break; }
+    static int seen=-1,ph,pk,pj,still; char *p=AT(char*,PINFO),*s,*v,*m; float o[3]; int i,k,mi=-1; unsigned now=AT(unsigned,0xB7CB84);
+    if(!p||!*(char**)(p+0x14)) return 0; if(now<g.now||now-g.now>6000){ if(g.now) hard_reset(); seen=-1; } move_old(); g.dt=(now-g.now)*.001f; if(g.dt>.2f) g.dt=.2f; g.now=now; if(!g.now) g.now=1;
+    for(s=AT(char*,0xA8B42C),i=0;s&&i<200;s=*(char**)s,i++) if(s[0xDC]) for(k=0;k<NMIS;k++) if(!_strnicmp(s+8,mis[k].name,8)){ mi=k; break; }
     if(mi<0&&cm>=0&&mi!=seen){ char n[12]; memcpy(n,(void*)0xA444A0,8); n[8]=0; g.passed=*mis[cm].pass&&!_stricmp(n,mis[cm].pass); } g.mission=mi; seen=mi;
     g.ped=href(0xB74490,p,0x7C4); pos(p,o); g.x=o[0]; g.y=o[1]; g.z=o[2]; g.area=AT(int,0xB72914); g.alive=AT(BYTE,PINFO+0xDC)==0&&*(float*)(p+0x540)>0;
     g.hp=*(float*)(p+0x540); g.ar=*(float*)(p+0x548); g.maxhp=(float)AT(BYTE,PINFO+0x14F); if(g.maxhp<1) g.maxhp=100; g.wep=*(int*)(p+0x5A0+0x1C*(BYTE)p[0x718]);
@@ -197,8 +180,6 @@ static int gather(void){
     g.hour=AT(BYTE,0xB70153); g.min=AT(BYTE,0xB70152);
     { static unsigned top,at; unsigned u=AT(unsigned,0x8E4CB4)>>20; if(u>=top+8&&u<4000&&g.now-at>2000){ top=u; at=g.now; note("%u  loading memory in use %u MB of %u\n",g.now,u,AT(unsigned,0x8A5A80)>>20); } }      /* how full the store for models and pictures gets */
     g.scene=AT(BYTE,0xB5F851)||AT(BYTE,0xB5F852)||AT(BYTE,0xB6F065)||op(0x16B,""); k=g.alive&&!g.scene&&!AT(WORD,0xB73458+0x10E)&&!AT(BYTE,0xB7CB49); if(!k) still=0; else if(still<1000) still++; g.playing=still>12;
-    target(); if(g.gate>=0&&!g.tgt&&(gates[g.gate].tx||gates[g.gate].ty)){ g.tgt=1; g.tx=gates[g.gate].tx; g.ty=gates[g.gate].ty; }
-    { const char* t=AT(const char*,0xC1A7F0); if(t!=lasttxt){ lasttxt=t; if(t&&mi>=0){ int hit=-1; for(k=0;k<mis[mi].nk;k++) if(txt(mis[mi].keys[k])==t){ hit=k; break; } if(hit>=0){ g.msg=hit; g.msgn++; } } } }
     return 1; }
 /* ---- harder enemies: people the mission made, of a kind that fights the player, get more health and a better aim once ------------------------- */
 static void hurt(float e){ char* p=AT(char*,PINFO); float *a=(float*)(p+0x548),*h=(float*)(p+0x540); if(!p) return; if(*a>0){ float t=*a<e?*a:e; *a-=t; e-=t; } if(e>0&&*h>e+1) *h-=e; }
@@ -243,8 +224,8 @@ static void boom(int k){
     bnear_=GetTickCount(); if(k>0&&k<5){ bask_=k; InterlockedIncrement(&bseq_); note("%u  sound %d\n",g.now,k); } if(!th) th=CreateThread(0,0,boom_,0,0,0); }
 static void tf_run(int mission,int driving); static int opt_trafik; static void tf_note(void);
 static void __cdecl onScripts(void){
-    static int pm=-2,ptask=-1,pc; ((void(__cdecl*)(void))oldScripts)(); if(!opt_on) return; slot=0; beat_=GetTickCount(); if(opt_main){ char* s=AT(char*,0xA8B42C); int i=0; for(;s&&i<200;s=*(char**)s,i++) if(s[0xDC]&&*(BYTE**)(s+0x10)){ int r=patch(*(BYTE**)(s+0x10)); static BYTE* badb; if(r>0) note("%u  mission %s changed: %d steps\n",AT(unsigned,0xB7CB84),mis[lastpatch].name,nst); if(r<0&&badb!=*(BYTE**)(s+0x10)){ badb=*(BYTE**)(s+0x10); note("a mission looks different, left as it is\n"); } watch(*(BYTE**)(s+0x14)); break; } } if(!gather()) return; tick(); hand_run(); phonekeys(); foes_run(); if(opt_trafik) tf_run(cm>=0||g.mission>=0||T.b||onmis(),g.veh!=0); tf_note();
-    if(cm!=pm){ note("%u  mission %s\n",g.now,cm>=0?mis[cm].name:"-"); pm=cm; } if(U.card!=pc){ note("%u  challenge %d (type %d) state %d\n",g.now,T.b?(ISMAIN(T.b)?1000+(int)(T.b-mb):(int)(T.b-mis[cm<0?0:cm].b)):-1,T.b?T.b->type:-1,U.card); pc=U.card; } { static int rs_=-1,pp=-1; if(R.st!=rs_){ note("%u  house state %d at %.0f %.0f %.0f area %d\n",g.now,R.st,g.x,g.y,g.z,g.area); rs_=R.st; } if(opt_room){ int p=pts(); if(p!=pp){ note("%u  points %d\n",g.now,p); pp=p; } } } { static int sf,pa,pf_; if(P.selfie!=sf){ note("%u  camera %s\n",g.now,P.selfie==1?"front":P.selfie==2?"back":"closed"); sf=P.selfie; } { static int ln_; int q=P.selfie==1&&P.lens; if(q!=ln_){ ln_=q; if(q) note("%u  lens %.2f %.2f %.2f eyes %.2f %.2f %.2f\n",g.now,LN.cam[0]-g.x,LN.cam[1]-g.y,LN.cam[2]-g.z,LN.eye[0]-g.x,LN.eye[1]-g.y,LN.eye[2]-g.z); } } if((HN.st&&HN.t>=1)!=pa){ pa=HN.st&&HN.t>=1; note("%u  phone %s\n",g.now,pa?"in the hand":"going back"); } if(foto_st!=pf_){ pf_=foto_st; if(pf_>1) note("photo: %s\n",pf_==2?"saved":"not saved"); } } (void)ptask; }
+    static int pm=-2,ptask=-1,pc; ((void(__cdecl*)(void))oldScripts)(); if(!opt_on) return; slot=0; beat_=GetTickCount(); if(opt_zor){ char* s=AT(char*,0xA8B42C); int i=0; for(;s&&i<200;s=*(char**)s,i++) if(s[0xDC]&&*(BYTE**)(s+0x10)){ int r=patch(*(BYTE**)(s+0x10)); static BYTE* badb; if(r>0) note("%u  mission %s: less time\n",AT(unsigned,0xB7CB84),mis[lastpatch].name); if(r<0&&badb!=*(BYTE**)(s+0x10)){ badb=*(BYTE**)(s+0x10); note("a mission looks different, left as it is\n"); } break; } } if(!gather()) return; tick(); hand_run(); phonekeys(); foes_run(); if(opt_trafik) tf_run(cm>=0||g.mission>=0||T.b||onmis(),g.veh!=0); tf_note();
+    if(cm!=pm){ note("%u  mission %s\n",g.now,cm>=0?mis[cm].name:"-"); pm=cm; } if(U.card!=pc){ note("%u  street event %d (kind %d) state %d\n",g.now,T.b?(int)(T.b-ol):-1,T.b?T.b->a:-1,U.card); pc=U.card; } { static int rs_=-1,pp=-1; if(R.st!=rs_){ note("%u  house state %d at %.0f %.0f %.0f area %d\n",g.now,R.st,g.x,g.y,g.z,g.area); rs_=R.st; } if(opt_room){ int p=pts(); if(p!=pp){ note("%u  points %d\n",g.now,p); pp=p; } } } { static int sf,pa,pf_; if(P.selfie!=sf){ note("%u  camera %s\n",g.now,P.selfie==1?"front":P.selfie==2?"back":"closed"); sf=P.selfie; } { static int ln_; int q=P.selfie==1&&P.lens; if(q!=ln_){ ln_=q; if(q) note("%u  lens %.2f %.2f %.2f eyes %.2f %.2f %.2f\n",g.now,LN.cam[0]-g.x,LN.cam[1]-g.y,LN.cam[2]-g.z,LN.eye[0]-g.x,LN.eye[1]-g.y,LN.eye[2]-g.z); } } if((HN.st&&HN.t>=1)!=pa){ pa=HN.st&&HN.t>=1; note("%u  phone %s\n",g.now,pa?"in the hand":"going back"); } if(foto_st!=pf_){ pf_=foto_st; if(pf_>1) note("photo: %s\n",pf_==2?"saved":"not saved"); } } (void)ptask; }
 typedef struct{float x,y,z,rhw;DWORD c;float u,v;}VX; static VX vb[1536]; static int nv; static void* tex; static void* tex2; static void* tex3; static int curtex; static int ready;
 static void rs(int s,int v){ void* e=AT(void*,0xC97B24); (*(int(__cdecl**)(int,void*))((char*)e+0x20))(s,(void*)v); }
 static void flush(void){ if(nv){ void* e=AT(void*,0xC97B24); rs(1,*(int*)(curtex==2?tex3:curtex?tex2:tex)); (*(int(__cdecl**)(int,void*,int))((char*)e+0x30))(3,vb,nv); nv=0; } }
@@ -285,7 +266,7 @@ static int char_of(const char* k,int d){ char f[MAX_PATH],o[8]; wsprintfA(f,"%sT
 #include "trafik.c"
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
     if(r==DLL_PROCESS_ATTACH){ char f[MAX_PATH]; int n=GetModuleFileNameA(h,dir,MAX_PATH),i,bad=0; DWORD d; (void)x; while(n&&dir[n-1]!='\\') n--; dir[n]=0; wsprintfA(f,"%sTopalGorev.log",dir); lg=fopen(f,"w"); if(!lg) lg=fopen("NUL","w");
-        opt_on=num_of("Acik",1); opt_help=num_of("Yardim",1); opt_main=num_of("Icerik",1); i=num_of("Zorluk",2); opt_zor=i>=2; opt_hard=i<=0?1.35f:i==1?1:.8f; kPas=char_of("GecTusu",'K'); kDans=char_of("DansTusu",'J'); kKul=char_of("KullanTusu",'E'); keyname[0]=(char)kKul; opt_tel=num_of("Telefon",1); kTel=char_of("TelefonTusu",'T'); telname[0]=(char)kTel; opt_room=num_of("Oda",1); opt_fig=num_of("Figurler",1); opt_mah=num_of("Mahalle",1); opt_olay=num_of("SokakOlayi",1); opt_kayit=num_of("HizliKayit",1); opt_oto=num_of("OtoKayit",1); opt_son=num_of("SonEkrani",1); i=num_of("HizliKayitTusu",6); if(i<1||i>12) i=6; kKay=VK_F1+i-1; wsprintfA(savename,"F%d",i); opt_trafik=num_of("Trafik",2); opt_saka=num_of("Sakalar",1); opt_tv=num_of("Televizyon",1); bvol=num_of("SakaSesi",80); if(bvol<0)bvol=0; if(bvol>100)bvol=100; vol=num_of("MuzikSes",5); if(vol<0)vol=0; if(vol>10)vol=10;
+        opt_on=num_of("Acik",1); i=num_of("Zorluk",1); opt_zor=i>=2; opt_hard=i<=0?1.35f:i==1?1:.8f; kPas=char_of("GecTusu",'K'); kDans=char_of("DansTusu",'J'); kKul=char_of("KullanTusu",'E'); keyname[0]=(char)kKul; opt_tel=num_of("Telefon",1); kTel=char_of("TelefonTusu",'T'); telname[0]=(char)kTel; opt_room=num_of("Oda",1); opt_fig=num_of("Figurler",1); opt_mah=num_of("Mahalle",1); opt_olay=num_of("SokakOlayi",1); opt_kayit=num_of("HizliKayit",1); opt_oto=num_of("OtoKayit",1); opt_son=num_of("SonEkrani",1); i=num_of("HizliKayitTusu",6); if(i<1||i>12) i=6; kKay=VK_F1+i-1; wsprintfA(savename,"F%d",i); opt_trafik=num_of("Trafik",2); opt_saka=num_of("Sakalar",1); opt_tv=num_of("Televizyon",1); bvol=num_of("SakaSesi",80); if(bvol<0)bvol=0; if(bvol>100)bvol=100; vol=num_of("MuzikSes",5); if(vol<0)vol=0; if(vol>10)vol=10;
         memcpy(S.b+8,"topalg",7);
         for(i=0;i<(int)(sizeof CK/sizeof*CK);i++) if(memcmp((void*)CK[i].a,CK[i].b,CK[i].n)&&!hooked(CK[i].a)){ bad++; note("bytes at %X differ\n",CK[i].a); }
         oldScripts=target_of(0x53BFC7); oldHud=target_of(0x53E4FF); if(!oldScripts||!oldHud){ bad++; note("call sites differ: %X %X\n",oldScripts,oldHud); }
@@ -314,6 +295,7 @@ __declspec(dllexport) float __cdecl st_handt(void){ return HN.st?HN.t:-1; }
 __declspec(dllexport) void __cdecl st_keys(int on){ P.on=on; P.tail=0; phonekeys(); P.on=0; }
 __declspec(dllexport) void __cdecl st_foes(int mi,int t){ cm=mi; g.now+=t; foes_run(); cm=-1; }
 __declspec(dllexport) void __cdecl st_hurt(float e){ hurt(e); }
+__declspec(dllexport) int __cdecl st_zor(int on){ int was=opt_zor; opt_zor=on; return was; }
 __declspec(dllexport) unsigned __cdecl st_mask(int mi){ return foes[mi]; }
 __declspec(dllexport) int __cdecl st_pts(int add){ if(add) pts_add(add); return pts(); }
 __declspec(dllexport) int __cdecl st_buy(int i){ g.ped=AT(int,0xA49960+12)?AT(int,0xA49960+12):g.ped; g.maxhp=(float)AT(BYTE,PINFO+0x14F); wait_gun=0; R.msg=0; buy(i); return R.msgok; }
@@ -321,13 +303,8 @@ __declspec(dllexport) int __cdecl st_f(int id,const char* f,float a,float b,floa
 __declspec(dllexport) int __cdecl st_onmis(void){ return onmis(); }
 __declspec(dllexport) int __cdecl st_dress(int k){ return dress_tab(k); }
 __declspec(dllexport) int __cdecl st_room(void){ return roomok(); }
-__declspec(dllexport) int __cdecl st_patch(BYTE* b,int* o){ int r=patch(b); o[0]=nst; o[1]=lastpatch; o[2]=nst?(int)stub[0]:0; o[3]=nst?sgate[0]:-1; return r; }
-__declspec(dllexport) int __cdecl st_gate(BYTE* ip,int open){ int k=gate_at(ip); if(open&&k>=0) gate_open(k); return k; }
-__declspec(dllexport) void __cdecl st_watch(BYTE* ip){ g.gate=-1; watch(ip); }
-__declspec(dllexport) void __cdecl st_still(int on){ w_still(on); }
-__declspec(dllexport) void __cdecl st_amb(int h,int w){ if(h>=0) w_clock(h); w_weather(w); }
+__declspec(dllexport) int __cdecl st_patch(BYTE* b,int* o){ int r=patch(b); o[0]=lastpatch; return r; }
 __declspec(dllexport) int __cdecl st_op1(int id,int kind,float a,float b,float c,int i1,int i2){ int o=0; switch(kind){ case 0: op(id,"i",i1); break; case 1: op(id,"f",a); break; case 2: op(id,"ii",i1,i2); break; case 3: op(id,"fffI",a,b,c,&o); break; case 4: glow(i1,a,b,c,1.5f,200,100,50); break; case 5: return op(id,""); case 6: return op(id,"i",i1); } return o; }
 __declspec(dllexport) int __cdecl st_hooks(DWORD* a){ a[0]=(DWORD)onScripts; a[1]=(DWORD)onHud; return NMIS; }
-__declspec(dllexport) void __cdecl st_w(int k,float v){ if(k==0) w_time(v); if(k==2) w_traffic(v); }
-__declspec(dllexport) int __cdecl st_gather(int* o){ int r=gather(); o[0]=g.mission; o[1]=g.msg; o[2]=g.msgn; o[3]=g.tgt; o[4]=(int)g.tx; o[5]=(int)g.ty; o[6]=g.kind; o[7]=(int)g.x; o[8]=g.ped; o[9]=g.playing; o[10]=g.passed; return r; }
+__declspec(dllexport) int __cdecl st_gather(int* o){ int r=gather(); o[0]=g.mission;  o[6]=g.kind; o[7]=(int)g.x; o[8]=g.ped; o[9]=g.playing; o[10]=g.passed; return r; }
 #endif

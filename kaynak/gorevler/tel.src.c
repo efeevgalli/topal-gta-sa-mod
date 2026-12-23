@@ -7,11 +7,11 @@ enum{ST=295,SR,SF,SF1=299,SF2,SG};                                         /* lo
 #define NLOOK 5
 static int fcount(int s); static const char* fig_clue(int* pay); static int fig_hinted(void);
 static int save_ask(int want); static const char* save_why(int k); static char savename[8]="F6";      /* kayit.src.c: 0 it is possible now, else the number of the reason */
-enum{B_TEL=16384,B_HAVA=32768,B_YILAN=65536,B_RENK=1<<22/*3 bits: looks of the Sultan that were paid for*/};
+enum{B_TEL=16384,B_HAVA=32768,B_YILAN=65536,B_HIKAYE=1<<25/*the story has paid for what lies behind*/,B_RENK=1<<22/*3 bits: looks of the Sultan that were paid for*/};
 enum{A_EV,A_SUL,A_KUR,A_IS,A_TAK,A_REH,A_KAM,A_MUZ,A_HAV,A_YIL,A_ATA,A_PRO,A_AYA,NAPP};
 static int opt_tel=1; static char telname[2]="T";
-static const char* const APN[NAPP]={"","Sultan","Kurye","İşler","Taksi","Rehber","Kamera","Müzik","Hava","Yılan","Atari","Profil","Ayarlar"};
-static struct{int on; int gm,gmw; unsigned t0,a0,tail; int app,sel,fz,bad; const char* msg; unsigned msgt; int msgok; int look; int call; unsigned callt; int cline; int selfie,pose; float ang,dist,yaw,pit,pitw; int lens; unsigned s0; int hid; unsigned shot,flash; int known,met; int mus,w,wsel,hsel; int tx; unsigned txt; int told; }P;
+static const char* const APN[NAPP]={"","Sultan","Kurye","Puanlar","Taksi","Rehber","Kamera","Müzik","Hava","Yılan","Atari","Profil","Ayarlar"};
+static struct{int on; unsigned t0,a0,tail; int app,sel,fz,bad; const char* msg; unsigned msgt; int msgok; int look; int call; unsigned callt; int cline; int selfie,pose; float ang,dist,yaw,pit,pitw; int lens; unsigned s0; int hid; unsigned shot,flash; int known,met; int mus,w,wsel,hsel; int tx; unsigned txt; int told; }P;
 static struct{int st,car,ped,blip,held,look,moved; unsigned t,t1,t2; float best,r; }D;
 static int look_(void){ int v=istat(ST); return v>>5&1?4:v&3; } static int theme_(void){ return istat(ST)>>2&3; } static int quiet_(void){ return istat(ST)>>4&1; }
 static void setst(int sh,int m,int v){ sset(ST,(sget(ST)&~(m<<sh))|(v&m)<<sh); }
@@ -77,7 +77,7 @@ static void order(int i){
 static const struct{const char* n;float x,y,z,h;char need;}YER[12]={{"Grove Street",2487.3f,-1668.4f,12.3f,0,0},{"Pershing Square",1531.4f,-1693.7f,12.4f,90,0},{"Santa Maria Beach",383.4f,-1930.4f,6.8f,0,0},{"Vinewood",1268.7f,-813.1f,83.1f,180,0},{"Ocean Docks",2741.f,-2001.f,12.6f,0,0},{"Blueberry",260.f,-78.3f,.6f,0,1},{"Angel Pine",-2195.9f,-2258.f,30.f,0,1},{"Doherty",-2031.f,162.f,27.8f,270,1},{"Battery Point",-2623.f,1402.2f,6.1f,180,1},{"The Four Dragons",2027.4f,1008.1f,9.8f,270,2},{"Caligula's Palace",2187.f,1680.f,10.1f,90,2},{"Verdant Meadows",412.7f,2530.9f,15.6f,180,2}};
 #define TAXI 5
 static void taxi(int i){
-    if(busy()||T.b){ ptell("Görev sırasında taksi gelmez.",0); return; } if(g.area||R.st){ ptell("Önce dışarı çık.",0); return; } if(g.kind||g.jet){ ptell("Önce araçtan in.",0); return; } if(g.wanted){ ptell("Taksici polisi görünce kaçtı.",0); return; } if(istat(181)<YER[i].need){ ptell("Oranın yolu daha açılmadı.",0); return; } if(d2(YER[i].x,YER[i].y)<60){ ptell("Zaten oradasın.",0); return; } if(fabsf(g.vz)>2.5f){ ptell("Önce ayaklarını yere bas.",0); return; } if(pts()<TAXI){ ptell("Taksi 5 puan. Önce biraz ek görev yap.",0); return; }
+    if(busy()||T.b){ ptell("Görev sırasında taksi gelmez.",0); return; } if(g.area||R.st){ ptell("Önce dışarı çık.",0); return; } if(g.kind||g.jet){ ptell("Önce araçtan in.",0); return; } if(g.wanted){ ptell("Taksici polisi görünce kaçtı.",0); return; } if(istat(181)<YER[i].need){ ptell("Oranın yolu daha açılmadı.",0); return; } if(d2(YER[i].x,YER[i].y)<60){ ptell("Zaten oradasın.",0); return; } if(fabsf(g.vz)>2.5f){ ptell("Önce ayaklarını yere bas.",0); return; } if(pts()<TAXI){ ptell("Taksi 5 puan. Ana görevler puan verir.",0); return; }
     pts_add(-TAXI); tel_close(); P.tx=i+1; P.txt=g.now; ctrl(0); op(0x16A,"ii",500,0); }
 static void taxi_run(void){
     int i=(P.tx%100)-1; float gz; unsigned e=g.now-P.txt; if(!P.tx) return; if(!g.alive){ P.tx=0; ctrl(1); op(0x16A,"ii",300,1); return; }
@@ -106,13 +106,12 @@ static void call_run(void){
     else if(!nq&&!U.st&&e>900){ call_end(); ptell("Görüşme bitti.",1); }
     if(g.pbk||g.pok){ if(P.cline){ nq=0; U.st=0; } call_end(); beep(1084); } }
 /* ---- camera ------------------------------------------------------------------------------------------------------------------------------ */
-static int gm_;
 #define SELF_V 84.f                                                       /* the angle a phone sees */
 #define SELF_A .20f                                                       /* only when the phone cannot be in his hand: a camera in front of him */
 #define SELF_Z .72f
 #define SELF_S .10f
 static void selfie_run(void){
-    float a,x,y; int hid=P.shot!=0; if((busy()&&P.gm!=7)||!g.alive||g.scene){ selfie_end(); return; }
+    float a,x,y; int hid=P.shot!=0; if(busy()||!g.alive||g.scene){ selfie_end(); return; }
     if(hid&&(photo_state()==2||photo_state()==3||g.now-P.shot>3000)){ int ok=photo_state()==2; P.shot=0; hid=0; if(ok){ P.flash=g.now; sset(SF,sget(SF)+1); beep(1132); } ptell(ok?"Fotoğraf Gallery klasöründe.":"Fotoğraf kaydedilemedi.",ok); }
     if(P.selfie==2){                                                       /* the back camera: what lies in front of Topal, seen from the phone; Topal is not in the picture */
         if(!hid){ if(g.hl) P.yaw+=.9f*g.dt; if(g.hr) P.yaw-=.9f*g.dt; if(g.pu) P.pitw+=.09f; if(g.pd) P.pitw-=.09f; if(P.pitw>.75f)P.pitw=.75f; if(P.pitw<-.65f)P.pitw=-.65f; P.pit+=(P.pitw-P.pit)*(g.dt*7>1?1:g.dt*7); }
@@ -126,7 +125,7 @@ static void selfie_run(void){
     if(g.psp&&!hid){ P.pose=(P.pose+1)%6; beep(1083); }      /* the left arm goes to the next pose and stays there, see SOL in poz.c */
     if(g.pbk&&!hid){ selfie_end(); return; } if(g.pok&&!P.shot&&g.now-P.flash>600){ P.shot=g.now; P.msg=0; photo(); } }
 static void cam_use(int i){
-    if((busy()||T.b)&&P.gm!=7){ ptell("Görev sırasında kamera açılmaz.",0); return; } if(g.kind||g.jet||g.spd>14||g.air){ ptell("Kamera için ayakta ve yerde dur.",0); return; } if(R.st&&R.st!=3) return; P.selfie=i+1; P.pose=0; P.ang=0; P.dist=SELF_V; P.lens=0; P.s0=g.now; P.yaw=atan2f(g.hy,g.hx); P.pit=P.pitw=0; P.shot=0; P.flash=0; P.msg=0; pfreeze(1); }
+    if(busy()||T.b){ ptell("Görev sırasında kamera açılmaz.",0); return; } if(g.kind||g.jet||g.spd>14||g.air){ ptell("Kamera için ayakta ve yerde dur.",0); return; } if(R.st&&R.st!=3) return; P.selfie=i+1; P.pose=0; P.ang=0; P.dist=SELF_V; P.lens=0; P.s0=g.now; P.yaw=atan2f(g.hy,g.hx); P.pit=P.pitw=0; P.shot=0; P.flash=0; P.msg=0; pfreeze(1); }
 /* ---- snake --------------------------------------------------------------------------------------------------------------------------------- */
 #define YW 13
 #define YH 17
@@ -145,25 +144,24 @@ static const char* const RAD[11]={"Playback FM","K-Rose","K-DST","Bounce FM","SF
 static const struct{const char* n;int id;}HV[7]={{"Oyuna bırak",-1},{"Güneşli",1},{"Bulutlu",4},{"Yağmurlu",8},{"Sisli",9},{"Kum fırtınası",19},{"Çok sıcak",0}};
 static const struct{const char* n;int h;}SA_[6]={{"Sabah",8},{"Öğle",12},{"İkindi",16},{"Gün batımı",20},{"Gece",0},{"Şafak",5}};
 static const char* const TEM[4]={"Mor","Altın","Camgöbeği","Kırmızı"};
-static int rows(int a){ switch(a){ case A_KUR: return 8; case A_IS: return 7; case A_TAK: return 12; case A_REH: return NREH; case A_KAM: return 2; case A_MUZ: return 4+(g.kind>=1&&g.kind<=2||g.kind>=4&&g.kind<=6?11:0); case A_HAV: return 2; case A_PRO: return 12; case A_AYA: return 6; } return 0; }
+static int rows(int a){ switch(a){ case A_KUR: return 8; case A_IS: return NBOL; case A_TAK: return 12; case A_REH: return NREH; case A_KAM: return 2; case A_MUZ: return 4+(g.kind>=1&&g.kind<=2||g.kind>=4&&g.kind<=6?11:0); case A_HAV: return 2; case A_PRO: return 12; case A_AYA: return 5; } return 0; }
 static void nums(char* o,int v){ char t[16]; int n,i; sprintf(t,"%d",v); n=(int)strlen(t); for(i=0;i<n;i++){ *o++=t[i]; if(i<n-1&&(n-1-i)%3==0&&t[i]!='-') *o++='.'; } *o=0; }
 static int rowtxt(int a,int i,const char** n,char* v,const char** d){                /* returns 1 normal, 0 not possible now, 2 with arrows */
     *n=""; *v=0; *d=""; switch(a){
-        case A_KUR: *n=KU[i].n; *d=KU[i].d; sprintf(v,"%d",KU[i].p); return pts()>=KU[i].p; case A_IS: *n=JN[i]; sprintf(v,"+%d",jobs[i].rew); *d="İş hemen başlar. Araç isteyen işlerde önce bir araca bin."; return !busy();
+        case A_KUR: *n=KU[i].n; *d=KU[i].d; sprintf(v,"%d",KU[i].p); return pts()>=KU[i].p; case A_IS: { static char ac[NBOL][90]; int k,all,p; bolum(i,&k,&all,&p); *n=bolad[i]; sprintf(v,"%d / %d",k,all); sprintf(ac[i],"Bu bölümün %d ana görevi toplam %d puan verir.",all,p); *d=ac[i]; return 1; }
         case A_TAK: *n=YER[i].n; if(istat(181)<YER[i].need) strcpy(v,"KAPALI"); else sprintf(v,"%d",TAXI); *d="Seçtiğin yere götürür. Taksi 5 puan."; return istat(181)>=YER[i].need;
         case A_REH: if(!met(i)){ *n="? ? ?"; strcpy(v,"KAPALI"); *d="Hikâyede tanışınca burada görünür."; return 0; } *n=REH[i].n; *d="Ara, bakalım ne diyecek."; return 1; case A_KAM: *n=i?"Arka kamera":"Selfie"; *d=i?"Topal'ın önünü çeker. Oklarla çevir, Enter'la çek.":"Topal telefonu eliyle tutar. Açı, uzaklık ve poz seç."; return 1;
         case A_MUZ: if(i<4){ *n=TUNE[i]; if(P.mus==i&&i) strcpy(v,"ÇALIYOR"); *d="Topal'ın müzikleri her yerde çalar."; } else { *n=RAD[i-4]; *d="Araç radyosunu bu kanala çevirir."; } return 1;
         case A_HAV: if(!i){ *n="Hava"; strcpy(v,HV[P.wsel].n); *d="Görev başlayınca hava oyuna geri verilir."; } else { *n="Saat"; strcpy(v,SA_[P.hsel].n); *d="Saati seç, sonra Enter'a bas."; } return busy()?0:2;
         case A_PRO: { static const char* const N[12]={"Puan","Biten görev","Yere serilen","Kafadan vuruş","Patlayan araç","Yürünen yol","Araçla yol","Yumruk rekoru","Atari rekoru","Yılan rekoru","Çekilen fotoğraf","Gizli figür"}; int q; *n=N[i]; if(i==11){ sprintf(v,"%d / 50",fcount(-1)); return 1; } if(i==5||i==6){ float m=i==5?fstat_(3):fstat_(4)+fstat_(5); sprintf(v,"%d,%d km",(int)(m/1000),(int)(m/100)%10); return 1; } q=i==0?pts():i==1?istat(147):i==2?g.kills:i==3?g.heads:i==4?g.cars:i==7?sget(SY):i==8?sget(SA):i==9?sget(SR):sget(SF); nums(v,q); return 1; }
-        case A_AYA: if(i==0){ *n="Tema"; strcpy(v,TEM[theme_()]); *d="Telefonun rengi."; } if(i==1){ *n="Tuş sesleri"; strcpy(v,quiet_()?"KAPALI":"AÇIK"); } if(i==2){ *n="Yolda iş gelsin"; strcpy(v,bits()&B_OTO?"AÇIK":"KAPALI"); *d="Açıkken araç sürerken ara sıra bir iş çıkar."; }
-            if(i==3){ *n="Sokak olayları"; strcpy(v,istat(ST)>>6&1?"KAPALI":"AÇIK"); *d="Gezerken haritada mor yıldızla çıkan küçük olaylar."; } if(i==4){ *n="Otomatik kayıt"; strcpy(v,istat(ST)>>7&1?"KAPALI":"AÇIK"); *d="Görev bitince kaydeder. Senin kayıtlarına dokunmaz."; } if(i==5){ *n="Şimdi kaydet"; strcpy(v,savename); *d="Hızlı kayıt yerine kaydeder. Görevde ve araçta olmaz."; return save_ask(0)==0; } return 2; } return 1; }
+        case A_AYA: if(i==0){ *n="Tema"; strcpy(v,TEM[theme_()]); *d="Telefonun rengi."; } if(i==1){ *n="Tuş sesleri"; strcpy(v,quiet_()?"KAPALI":"AÇIK"); }
+            if(i==2){ *n="Sokak olayları"; strcpy(v,istat(ST)>>6&1?"KAPALI":"AÇIK"); *d="Gezerken haritada mor yıldızla çıkan küçük olaylar."; } if(i==3){ *n="Otomatik kayıt"; strcpy(v,istat(ST)>>7&1?"KAPALI":"AÇIK"); *d="Görev bitince kaydeder. Senin kayıtlarına dokunmaz."; } if(i==4){ *n="Şimdi kaydet"; strcpy(v,savename); *d="Hızlı kayıt yerine kaydeder. Görevde ve araçta olmaz."; return save_ask(0)==0; } return 2; } return 1; }
 static void list_run(int a){
     int n=rows(a),i,lr=g.pr-g.pl; if(P.sel>=n) P.sel=n-1; if(g.pu||g.pd){ P.sel=(P.sel+(g.pd?1:n-1))%n; beep(1083); } i=P.sel;
     if(a==A_HAV&&lr){ if(busy()){ ptell("Görev sırasında değişmez.",0); return; } if(!i){ P.wsel=(P.wsel+7+lr)%7; P.w=HV[P.wsel].id>=0; w_weather(HV[P.wsel].id); bit(B_HAVA,P.w); } else P.hsel=(P.hsel+6+lr)%6; beep(1083); return; }
-    if(a==A_AYA&&(lr||g.pok)){ if(i==0) setst(2,3,theme_()+(lr?lr:1)+4); if(i==1) setst(4,1,!quiet_()); if(i==2) bit(B_OTO,!(bits()&B_OTO)); if(i==3) setst(6,1,!(istat(ST)>>6&1)); if(i==4) setst(7,1,!(istat(ST)>>7&1)); if(i==5){ if(g.pok){ int k=save_ask(1); if(k) ptell(save_why(k),0); else tel_close(); } return; } beep(1083); return; }
+    if(a==A_AYA&&(lr||g.pok)){ if(i==0) setst(2,3,theme_()+(lr?lr:1)+4); if(i==1) setst(4,1,!quiet_()); if(i==2) setst(6,1,!(istat(ST)>>6&1)); if(i==3) setst(7,1,!(istat(ST)>>7&1)); if(i==4){ if(g.pok){ int k=save_ask(1); if(k) ptell(save_why(k),0); else tel_close(); } return; } beep(1083); return; }
     if(!g.pok) return;
     switch(a){ case A_KUR: order(i); break; case A_TAK: taxi(i); break; case A_REH: call_start(i); break; case A_KAM: cam_use(i); break;
-        case A_IS: if(busy()){ ptell("Önce görevini bitir.",0); return; } if(T.b){ ptell("Bir işin zaten var.",0); return; } if(R.st){ ptell("İş dışarıda. Önce evden çık.",0); return; } R.job=i; R.jobt=0; R.jobtold=0; tel_close(); sound(1058); break;
         case A_MUZ: if(i<4){ if(R.st){ ptell("Evde müzik kutusu var, onu kullan.",0); return; } P.mus=i; if(!i) music(0); beep(1083); } else { op(0x41E,"i",i-3); ptell(RAD[i-4],1); } break;
         case A_HAV: if(busy()){ ptell("Görev sırasında değişmez.",0); return; } if(i){ op(0xC0,"ii",SA_[P.hsel].h,0); ptell("Saat ayarlandı.",1); } break; } }
 /* ---- every frame ------------------------------------------------------------------------------------------------------------------------------- */
@@ -178,11 +176,7 @@ static void app_run(void){
     if(g.pbk){ l=P.app; app_leave(); P.app=A_EV; P.sel=l-1; P.msg=0; beep(1084); } }
 static void tel_early(void){ if(P.w){ P.w=0; P.wsel=0; w_weather(-1); bit(B_HAVA,0); } }          /* a mission has weather of its own */
 static void tel_tick2(void);
-static void tel_tick(void){ if(!opt_tel) return; tel_tick2(); hand_(P.on&&g.alive&&!g.scene&&!g.kind&&!g.jet&&!P.tx,P.call||P.gm==3||P.gm==5?2:P.selfie==1?1:0,P.ang,P.selfie==1?P.pose:0); }
-static void gm_run(void){                                                    /* the phone belongs to a mission step: sahne.c does the rest (GM_ in there) */
-    if(P.gmw!=P.gm){ if(!P.gmw) app_leave(); P.gmw=P.gm; P.msg=0; } if(P.gm!=7) return;
-    if(!P.selfie){ if(g.kind||g.jet||g.spd>14||g.air){ ptell("Kamera için yaya ol ve yerinde dur.",0); tel_close(); return; } P.app=A_KAM; cam_use(gm_); return; }
-    selfie_run(); if(!P.selfie) tel_close(); }
+static void tel_tick(void){ if(!opt_tel) return; tel_tick2(); hand_(P.on&&g.alive&&!g.scene&&!g.kind&&!g.jet&&!P.tx,P.call?2:P.selfie==1?1:0,P.ang,P.selfie==1?P.pose:0); }
 static void tel_tick2(void){
     if(!P.t0) P.t0=g.now|1; if(unhide_){ op(0x337,"ii",g.ped,1); if(unhide_&2&&!g.scene&&!busy()){ op(0x15A,""); op(0x2EB,""); R.ctrl=0; op(0x1B4,"ii",0,1); } unhide_=0; } sul_run(); met_run();
     if(P.w&&busy()) tel_early(); else if(!P.w&&g.playing&&!busy()&&(bits()&B_HAVA)){ w_weather(-1); bit(B_HAVA,0); }
@@ -190,5 +184,5 @@ static void tel_tick2(void){
     taxi_run(); if(P.tx){ g.pt=0; return; }
     if(!P.told&&g.playing&&!busy()&&!R.st&&g.now-P.t0>9000&&!nq&&!U.st){ P.told=1; if(!(bits()&B_TEL)){ static char h[60]; sprintf(h,"%s tuşuna bas: telefonun açılır.",telname); sub("TELEFON",h,1); } }
     if(!P.on){ if(g.pt&&g.alive&&g.playing&&!R.ui&&(R.st==0||R.st==3)){ P.on=1; P.a0=g.now; P.sel=P.app>A_EV&&P.app<NAPP?P.app-1:P.sel; if(P.sel<0||P.sel>11) P.sel=0; P.app=A_EV; P.bad=0; P.msg=0; beep(1083); if(!(bits()&B_TEL)) bit(B_TEL,1); } else return; g.pt=0; }
-    else { if(!g.playing&&!P.fz&&!kiphead()) P.bad+=(int)(g.dt*1000)+1; else P.bad=0; if(!g.alive||g.scene||P.bad>500||R.ui||(R.st&&R.st!=3)){ tel_close(); return; } if(g.pt&&!(P.shot&&P.selfie)&&P.gm!=3&&P.gm!=5){ tel_close(); g.pt=0; return; } if(P.gm) gm_run(); else { P.gmw=0; app_run(); } }
+    else { if(!g.playing&&!P.fz) P.bad+=(int)(g.dt*1000)+1; else P.bad=0; if(!g.alive||g.scene||P.bad>500||R.ui||(R.st&&R.st!=3)){ tel_close(); return; } if(g.pt&&!(P.shot&&P.selfie)){ tel_close(); g.pt=0; return; } app_run(); }
     if(P.on){ g.ku=g.kb=g.kup=g.kdn=g.kJ=0; } }

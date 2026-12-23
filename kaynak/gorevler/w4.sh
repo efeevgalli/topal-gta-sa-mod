@@ -1,0 +1,1 @@
+cmd //c ".\\b.bat cl /nologo /W4 /O2 /MT /c /D_CRT_SECURE_NO_WARNINGS TopalGorev.c /Fo:x.obj" 2>&1 | iconv -f cp1254 -t utf-8 -c | sed 's/.*gorev_v7.//' | grep -E "error|C4505|C4013|C4101|C4189" | sort -u | cut -c1-${1:-170} | head -${2:-60}

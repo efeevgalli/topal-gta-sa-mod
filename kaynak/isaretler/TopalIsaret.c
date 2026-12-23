@@ -11,7 +11,7 @@
 #define SW AT(int,0xC17044)
 #define SH AT(int,0xC17048)
 #define TIME AT(unsigned,0xB7CB84)
-#define EKC 0xB04BFFFF                                                        /* colours only my own missions use: an extra, not needed for the story */
+#define EKC 0xB04BFFFF                                                        /* colours only the street events use: not part of the story */
 #define EKD 0xB04BFFFE
 enum{K_GIT,K_DUSMAN,K_DARAC,K_DOST,K_ARAC,K_ESYA,K_EK,K_EKD,K_BASLA,K_NOKTA,K_HEDEF,K_KAPI,K_YER,NK};
 static const struct{BYTE pic,wall,tail,through,dist; float r2; DWORD c;}KD[NK]={       /* picture, column of light, tail, seen through walls, distance, half size on the map, colour */

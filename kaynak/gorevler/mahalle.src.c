@@ -19,7 +19,7 @@ static const struct{float x,y,z,h;short m;char a,st;}MKI[]={
 static struct{int st,h[NMP],req,ped[NMKI],an,off,near_,preq; unsigned t,pt,pa[NMKI],cool,keb,fwt; float d;}MH;
 static int evre(void){ if(svar(1,2516)>=5) return 6; if(svar(1,2508)>=1) return 5; if(svar(1,1832)>=2) return 4; if(svar(1,1832)>=1) return 3; if(svar(1,1808)>=5) return 2; return svar(1,1808)>=1; }
 /* two files of movements are shared with the fan house and the missions: who lets one go first must not take it from the others */
-static int anim_busy(const char* n,int street){ if(!strcmp(n,"DANCING")){ if(R.anim||T.b&&T.b->type==T_DANCE&&T.st>0||Z.an&&!strcmp(Z.an,n)) return 1; return !street&&(MH.an&2)!=0; } return !street&&(MH.an&1)!=0; }
+static int anim_busy(const char* n,int street){ if(!strcmp(n,"DANCING")){ if(R.anim||Z.an&&!strcmp(Z.an,n)) return 1; return !street&&(MH.an&2)!=0; } return !street&&(MH.an&1)!=0; }
 static void anim_off(const char* n){ if(!anim_busy(n,0)) op(0x4EF,"s",n); }
 static void mah_people(int how){                                            /* 0 gone at once, 1 they walk away and belong to the game */
     int i; for(i=0;i<NMKI;i++) if(MH.ped[i]){ int p=MH.ped[i]; MH.ped[i]=0; if(how){ if(!op(0x118,"i",p)){ op(0x687,"i",p); op(0x5DE,"i",p); } op(0x1C2,"i",p); } else op(0x9B,"i",p); }
