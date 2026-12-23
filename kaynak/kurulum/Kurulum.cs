@@ -18,8 +18,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Topal Mod - GTA San Andreas")]
 [assembly: AssemblyCompany("evgalli")]
 [assembly: AssemblyCopyright("Yapımcı: evgalli")]
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.2.1.0")]
+[assembly: AssemblyFileVersion("2.2.1.0")]
 
 class Dur : Exception { public int Kod; public Dur(int k, string m) : base(m) { Kod = k; } }
 
@@ -102,7 +102,7 @@ static class Is
         string ml = Path.Combine(k, "modloader"); Durum(16, "Eski Topal dosyaları temizleniyor..."); foreach (string f in Klasorler) Sil(Path.Combine(ml, f));
         Assembly as_ = Assembly.GetExecutingAssembly(); using (ZipArchive z = new ZipArchive(as_.GetManifestResourceStream("paket.zip"), ZipArchiveMode.Read)) { if (araclar) AracKur(z, k); Cikar(z, k, delegate (string n) { return n.StartsWith("modloader/Topal "); }, 17, 97, "Topal Mod kuruluyor..."); }
         string kal = Path.Combine(k, Kaldirici); using (Stream s = as_.GetManifestResourceStream("kaldir.exe")) using (FileStream o = File.Create(kal)) s.CopyTo(o);
-        if (!Kayitsiz) using (RegistryKey r = Registry.CurrentUser.CreateSubKey(Anahtar)) { r.SetValue("DisplayName", Ad); r.SetValue("Publisher", "evgalli"); r.SetValue("DisplayVersion", "2.2"); r.SetValue("DisplayIcon", kal); r.SetValue("InstallLocation", k); r.SetValue("UninstallString", "\"" + kal + "\""); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", 640000); }
+        if (!Kayitsiz) using (RegistryKey r = Registry.CurrentUser.CreateSubKey(Anahtar)) { r.SetValue("DisplayName", Ad); r.SetValue("Publisher", "evgalli"); r.SetValue("DisplayVersion", "2.2.1"); r.SetValue("DisplayIcon", kal); r.SetValue("InstallLocation", k); r.SetValue("UninstallString", "\"" + kal + "\""); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); r.SetValue("EstimatedSize", 640000); }
         Durum(100, "Kurulum tamam. İyi eğlenceler!");
     }
 #endif

@@ -11,6 +11,7 @@ for i,(m,t,k) in enumerate(K):
     elif k=='1': d=np.full(s,190.); g=np.full(s,255.)
     elif k=='5': d=np.full(s,140.); g=np.full(s,250.)
     if t=='cji_manzara': d=np.full(s,250.); g=np.full(s,1.)*np.array([44,52,86])
+    if t=='cji_tv': d=np.full(s,185.); g=np.full(s,215.)
     if k in'0145': pass
     else: d=np.full(s,150.); g=np.full(s,46.); al[:]=64
     o[f'D{i}']=np.concatenate([np.clip(d,0,255),al],2); o[f'N{i}']=np.concatenate([np.clip(g,0,255),al],2)

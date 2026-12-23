@@ -258,9 +258,11 @@ static void load(void){
     st=((void*(__cdecl*)(int,int,const char*))0x7ECEF0)(2,1,f); if(!st) goto out; ok=((char(__cdecl*)(int,void*))0x731DD0)(sl,st); ((int(__cdecl*)(void*,void*))0x7ECE20)(st,0); if(!(ok&255)) goto out;
     ((void(__cdecl*)(int))0x731A00)(sl); ((void(__cdecl*)(void))0x7316A0)(); ((void(__cdecl*)(int))0x7319C0)(sl); ((void(__fastcall*)(void**,int,const char*))0x727270)(&tex,0,"tgor"); ((void(__fastcall*)(void**,int,const char*))0x727270)(&tex2,0,"ttel"); ((void(__fastcall*)(void**,int,const char*))0x727270)(&tex3,0,"tson"); if(!tex3) opt_son=0; ((void(__cdecl*)(void))0x7316B0)(); if(tex&&tex2) ready=1;
 out: note("pictures: slot %d ok %d -> %s\n",sl,ok&255,ready==1?"ready":"FAILED, nothing is drawn"); if(ready<0) opt_on=0; }
+static void tv_run(void);
 static void __cdecl onHud(void){
-    if(!foto_want) ((void(__cdecl*)(void))oldHud)(); if(!opt_on) return; if(foto_want){ photo_run(); return; } if(!ready) load(); if(ready!=1||(!U.on&&!tel_seen()&&!son_on()&&!saka_seen())||AT(BYTE,0xBA67A4)||AT(BYTE,0xB7CB49)) return; SW_=AT(int,0xC17044); SH_=AT(int,0xC17048); nv=0; curtex=0;
+    if(!foto_want) ((void(__cdecl*)(void))oldHud)(); if(!opt_on) return; tv_run(); if(foto_want){ photo_run(); return; } if(!ready) load(); if(ready!=1||(!U.on&&!tel_seen()&&!son_on()&&!saka_seen())||AT(BYTE,0xBA67A4)||AT(BYTE,0xB7CB49)) return; SW_=AT(int,0xC17044); SH_=AT(int,0xC17048); nv=0; curtex=0;
     rs(6,0); rs(8,0); rs(7,2); rs(9,2); rs(2,3); rs(10,5); rs(11,6); rs(12,1); rs(14,0); rs(20,1); draw_all(); flush(); rs(1,0); rs(7,1); }
+#include "tv.c"
 /* MISSION PASSED / FAILED: the game's own drawing of the large words is left out while ours is on */
 static DWORD oldBig;
 static void __cdecl onBig(void){
@@ -281,7 +283,7 @@ static int char_of(const char* k,int d){ char f[MAX_PATH],o[8]; wsprintfA(f,"%sT
 #include "trafik.c"
 BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
     if(r==DLL_PROCESS_ATTACH){ char f[MAX_PATH]; int n=GetModuleFileNameA(h,dir,MAX_PATH),i,bad=0; DWORD d; (void)x; while(n&&dir[n-1]!='\\') n--; dir[n]=0; wsprintfA(f,"%sTopalGorev.log",dir); lg=fopen(f,"w"); if(!lg) lg=fopen("NUL","w");
-        opt_on=num_of("Acik",1); opt_help=num_of("Yardim",1); opt_main=num_of("Icerik",1); i=num_of("Zorluk",2); opt_zor=i>=2; opt_hard=i<=0?1.35f:i==1?1:.8f; kPas=char_of("GecTusu",'K'); kDans=char_of("DansTusu",'J'); kKul=char_of("KullanTusu",'E'); keyname[0]=(char)kKul; opt_tel=num_of("Telefon",1); kTel=char_of("TelefonTusu",'T'); telname[0]=(char)kTel; opt_room=num_of("Oda",1); opt_fig=num_of("Figurler",1); opt_mah=num_of("Mahalle",1); opt_olay=num_of("SokakOlayi",1); opt_kayit=num_of("HizliKayit",1); opt_oto=num_of("OtoKayit",1); opt_son=num_of("SonEkrani",1); i=num_of("HizliKayitTusu",6); if(i<1||i>12) i=6; kKay=VK_F1+i-1; wsprintfA(savename,"F%d",i); opt_trafik=num_of("Trafik",2); opt_saka=num_of("Sakalar",1); bvol=num_of("SakaSesi",80); if(bvol<0)bvol=0; if(bvol>100)bvol=100; vol=num_of("MuzikSes",5); if(vol<0)vol=0; if(vol>10)vol=10;
+        opt_on=num_of("Acik",1); opt_help=num_of("Yardim",1); opt_main=num_of("Icerik",1); i=num_of("Zorluk",2); opt_zor=i>=2; opt_hard=i<=0?1.35f:i==1?1:.8f; kPas=char_of("GecTusu",'K'); kDans=char_of("DansTusu",'J'); kKul=char_of("KullanTusu",'E'); keyname[0]=(char)kKul; opt_tel=num_of("Telefon",1); kTel=char_of("TelefonTusu",'T'); telname[0]=(char)kTel; opt_room=num_of("Oda",1); opt_fig=num_of("Figurler",1); opt_mah=num_of("Mahalle",1); opt_olay=num_of("SokakOlayi",1); opt_kayit=num_of("HizliKayit",1); opt_oto=num_of("OtoKayit",1); opt_son=num_of("SonEkrani",1); i=num_of("HizliKayitTusu",6); if(i<1||i>12) i=6; kKay=VK_F1+i-1; wsprintfA(savename,"F%d",i); opt_trafik=num_of("Trafik",2); opt_saka=num_of("Sakalar",1); opt_tv=num_of("Televizyon",1); bvol=num_of("SakaSesi",80); if(bvol<0)bvol=0; if(bvol>100)bvol=100; vol=num_of("MuzikSes",5); if(vol<0)vol=0; if(vol>10)vol=10;
         memcpy(S.b+8,"topalg",7);
         for(i=0;i<(int)(sizeof CK/sizeof*CK);i++) if(memcmp((void*)CK[i].a,CK[i].b,CK[i].n)&&!hooked(CK[i].a)){ bad++; note("bytes at %X differ\n",CK[i].a); }
         oldScripts=target_of(0x53BFC7); oldHud=target_of(0x53E4FF); if(!oldScripts||!oldHud){ bad++; note("call sites differ: %X %X\n",oldScripts,oldHud); }

@@ -9,7 +9,8 @@ exec(compile(cutp("zi,Ki=load('icev')","hidden(IDE[14478][0]); TXD"),'b','exec')
 import txdlib
 def names_(f): b=open(f,'rb').read(); import re; return b
 for t,u in TXD.items():
-    b=open(KUR+'/stream/'+t+'.txd','rb').read(); miss=[x for x in u if x.encode()+b'\0' not in b]; assert not miss,(t,miss)
+    b=open(KUR+'/stream/'+t+'.txd','rb').read(); miss=[x for x in u if x.encode()+b'\0' not in b]; 
+    if miss: open(OUT+'stream/'+t+'.txd','wb').write(txd(u)); print('new picture file',t,miss)
 exec(compile(cutp("def colm(","J=json.load("),'c','exec')); exec(compile(cutp("def redo(","bare=lambda"),'d','exec')); exec(compile(cutp("def room(","def ipl("),'e','exec'))
 print(INFO); assert all(v[0]<65000 and v[1]<65000 for v in INFO.values())
 for d,_,ff in os.walk(OUT):

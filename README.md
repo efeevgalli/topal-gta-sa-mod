@@ -8,6 +8,8 @@
 
 ## İndir
 
+Güncel sürüm: **2.2.1**
+
 | Dosya | Kimler için |
 |---|---|
 | [**Topal_Mod_Kurulum.exe**](https://github.com/efeevgalli/topal-gta-sa-mod/releases/latest/download/Topal_Mod_Kurulum.exe) | Kurulumlu: klasörü bulur, gerekenleri kurar, istersen kaldırır |
@@ -73,7 +75,7 @@ Grove Street'te CJ'in evinin karşısındaki kapı artık açılıyor. Hikâye i
 ![Hayran evi](resimler/hayran_evi.jpg)
 
 ### CJ'in yeni evi
-Dışı ve içi baştan yapıldı.
+Dışı ve içi baştan yapıldı. Salondaki televizyonda Topal'ın yayınından kısa bir video döner.
 
 ![CJ'in evi](resimler/cj_evi.jpg)
 ![Evin içi](resimler/cj_evi_ici.jpg)
@@ -127,7 +129,7 @@ Hem geniş ekranda hem 4:3'te çalışır.
 | `Zorluk` | 2 zor, 1 normal, 0 kolay |
 | `Icerik` | 0 yapılırsa görevlerin içi orijinal kalır |
 | `Oda`, `Telefon`, `Figurler`, `Mahalle`, `SokakOlayi` | 1 açık, 0 kapalı |
-| `HizliKayit`, `OtoKayit`, `SonEkrani` | 1 açık, 0 kapalı |
+| `HizliKayit`, `OtoKayit`, `SonEkrani`, `Televizyon` | 1 açık, 0 kapalı |
 | `Trafik` | 2 çok araç, 1 biraz fazla, 0 oyunun kendi hâli |
 
 Silahlar, kan ve uzuv kopması: `modloader\Topal Silahlar\TopalSilah.ini` · İşaretler: `modloader\Topal Isaretler\TopalIsaret.ini` · Geniş ekran: `scripts\GTASA.WidescreenFix.ini`
@@ -149,7 +151,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-6c7ae23e7c662fd2480505571a022f4ab7f200e4a47f13e419ff6afd55ec8ac0  Topal_Mod_Kurulum.exe
-c1c31d812cd8740233de23e2c5915e14490ebd059415378fd56c3fc9438f829f  Topal_Mod_Kurulumsuz.zip
+26f3dc66ec00eac971cfbe3ce2dafe2f0ec6c0f59d455dc607d6ed0a3cdbc4a3  Topal_Mod_Kurulum.exe
+30754865b5693e4a3de33427023713d48b7a6d1c033bcc5701e9b44a8fbf78f0  Topal_Mod_Kurulumsuz.zip
 ```
 </details>
