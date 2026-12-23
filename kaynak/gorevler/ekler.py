@@ -135,7 +135,7 @@ M(88,T('CAS4_16',TOPLA(BEER,5),'Maccer','Çantam delinmiş! Kaynaklarımız yola
      T('CAS4_06',YARIS(586,247,2175,1679,10),NECATI,'Las Venturas siparişi bende, sen turist taşı!','Kurye Necati\'den önce kumarhaneye var.','Necati: "Motorun yağı bitti."','Necati jetonları saydı bile.',d=8))
 M(90,T(('CAS6_EG','CAS6_EE','CAS6_EH','CAS6_EF','CAS6_EJ','CAS6_EK'),INDIR(6,90),'Rosenberg','Sen önde dur, ben arkada manevi destek olurum!','90 saniyede 6 düşman indir.','Rosenberg gözlerini açtı: "Bitti mi?"',gift='H',d=2),
      T('CAS6_G5',ATLAT(445,126),'Rosenberg','Peşimizdeler! Hayır, bakmadım, HİSSETTİM!','Mafya arabasını atlat: aranı iyice aç.','Rosenberg nabzını saydı: iki yüz.','Rosenberg koltuğun altına indi.',d=6))
-M(91,T('CAS9_41',ALCAK(35,15),'Rosenberg','Alçaktan uç! Yüksek beni korkutuyor!','Yere 35 metreden yakın, toplam 15 saniye uç.','Rosenberg kaktüsleri saydı.','Rosenberg bulutları görünce bayıldı.'))
+M(91,T('CAS9_41',ALCAK(35,15),'Rosenberg','Radara yakalanma! Alçaktan uç! Telefonda terliyorum!','Yere 35 metreden yakın, toplam 15 saniye uç.','Radar bomboş. Rosenberg telefonda alkışladı.','Radar seni gördü. Rosenberg telefonu düşürdü.'))
 M(92,T('CM10_2',KAFA(4,120),'Rosenberg','Liberty City\'nin en iyi restoranı. Menü: kurşun.','120 saniyede 4 düşmanı kafadan vur.','Hesap ödendi.',gift='A'),
      T('CM10_19',HALKA(4),'Rosenberg','Sağ salim dön. Cenaze masrafına bakmam.','Las Venturas\'a dönerken 4 ışık halkasının içinden geç.','Rosenberg radarı izledi ve ağladı.'))
 M(93,T('VCR1__1',SILAH(NISANCI,1),'Tenpenny','Hayalet kasabada hayalet gibi çalış.','Bir korumayı keskin nişancı tüfeğiyle indir.','Rüzgâr bile duymadı.','Herkes duydu, Carl.',d=3))

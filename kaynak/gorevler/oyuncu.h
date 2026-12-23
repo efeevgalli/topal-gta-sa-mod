@@ -12,8 +12,8 @@ static int yeni(const BEAT* b){
     int i,t; float r; g.pt=g.pu=g.pd=g.pl=g.pr=g.pok=g.pbk=g.psp=g.ku=g.hu=g.hl=g.hr=g.hup=g.hdn=g.hk=0; g.dig=-1; crouch_=0;
     if(!b){ if(CH.gate>=0&&CH.i<gates[CH.gate].n){ const BEAT* n=mb+gates[CH.gate].beat+CH.i; if(n->cond==C_DRIVE&&(g.kind<1||g.kind>3)) vehicle(1); if(n->cond==C_FLY) vehicle(5); if(n->cond==C_FOOT||n->type==T_THUGS) vehicle(0); cv[0]=cv[1]=0; g.hp=100; } return 0; }
     t=b->type; if(!SCENE(t)) return 0; if(player==2){ if(rnd(500)==0) hit(1+rnd(ne),500); if(rnd(300)==0) vehicle(g.kind?0:1); }
-    if(foot_()&&(t==T_DINLE||t==T_FOTO||t==T_SIZ||t==T_TASI||t==T_KUR||t==T_SAVUN||t==T_KORU||t==T_YAYA||t==T_SORGU||t==T_BUL||t==T_GOLGE||t==T_REIS)){ vehicle(0); return 1; }
-    if(t==T_KILIT&&b->z!=0&&Z.go>0&&Z.go<3&&player!=2){ if(!g.kind&&d2(T.ox,T.oy)>120) vehicle(1); if(g.kind&&d2(T.ox,T.oy)<15) vehicle(0); if(g.kind) to_(T.ox,T.oy,12); else mv(T.ox,T.oy,3); return 1; }
+    if(foot_()&&(t==T_DINLE||t==T_FOTO||t==T_SIZ||t==T_TASI||t==T_KUR||t==T_SAVUN||t==T_KORU||t==T_YAYA||t==T_SORGU||t==T_BUL||t==T_GOLGE||t==T_REIS||t==T_SELFI)){ vehicle(0); return 1; }
+    if(TAM(b)&&Z.go>0&&Z.go<3&&player!=2){ if(d2(T.ox,T.oy)<40) g.z=T.oz+1; if(!g.kind&&d2(T.ox,T.oy)>120) vehicle(1); if(g.kind&&d2(T.ox,T.oy)<15) vehicle(0); if(g.kind) to_(T.ox,T.oy,12); else mv(T.ox,T.oy,3); return 1; }
     if(T.b->cond==C_ANY&&Z.go==1){ if(!g.kind&&d2(T.ox,T.oy)>120) vehicle(1); to_(T.ox,T.oy,6); return 1; }
     switch(t){
         case T_ARA: case T_SORU: case T_KONUS: if(t==T_KONUS&&T.st>=2){ if(Z.n) hit(Z.p->h,rnd(12)); return 1; } if(t==T_ARA){ if(!P.on){ press_(&g.pt,30); return 1; } if(T.st==1){ if(P.gm==GM_GELEN) press_(&g.pok,20); else if(P.gm==GM_LISTE){ if(Z.sel==Z.pos) press_(&g.pok,12); else press_(&g.pd,8); } else if((int)strlen(Z.dial)<4){ if((g.now/33)%8==0) g.dig=Z.num[strlen(Z.dial)]-'0'; } else press_(&g.pok,10); return 1; } } say_(); if(t==T_ARA&&g.kind) mv(g.x+99,g.y+30,12); return 1;
@@ -46,7 +46,7 @@ static int yeni(const BEAT* b){
         case T_YANYANA: if(T.st){ EN* e=en+Z.c[0].h; float x=e->x-0.f,y=e->y+3.2f; r=d2(x,y); if(r>2) mv(x,y,r>12?24.f:e->spd+3); else { g.x=x; g.y=y; g.spd=e->spd*3.6f; g.vx=e->spd; } } return 1;
         case T_KONVOY: if(T.st){ EN* e=en+Z.c[0].h; mv(e->x,e->y+5,20); for(i=1;i<Z.nc;i++) if(rnd(500)==0) en[Z.c[i].h].dead=1; if(rnd(60)==0) e->hp-=12; } else mv(g.x+99,g.y,13); return 1;
         case T_PAKET: if(!T.st&&!Z.held){ mv(g.x+g.hx*99,g.y+g.hy*99,14); return 1; } { float dx=T.ox-g.x,dy=T.oy-g.y,l=hyp(dx,dy)+.01f,px=-dy/l*7,py=dx/l*7,f; if(l>24) mv(T.ox+px,T.oy+py,15); else mv(g.x+g.hx*99,g.y+g.hy*99,15); f=(T.ox-g.x)*g.hx+(T.oy-g.y)*g.hy; if(!Z.held&&fabsf(f-g.spd/3.6f*.6f)<1.6f&&l<40) g.ku=1; } return 1;
-        case T_DEVRIYE: if(!T.st||Z.go<1){ mv(g.x+99,g.y,9); return 1; } { float n=999; for(i=0;i<Z.nc;i++) if(!cgone(i)){ r=d2(en[Z.c[i].h].x,en[Z.c[i].h].y); if(r<n) n=r; } mv(T.ox,T.oy,n<55?12.f:17.f); } return 1;
+        case T_DEVRIYE: if(!T.st||Z.go<1){ if(Z.go==1&&d2(T.ox,T.oy)>520) mv(T.ox,T.oy,17); else mv(g.x+99,g.y,9); return 1; } { float n=999; for(i=0;i<Z.nc;i++) if(!cgone(i)){ r=d2(en[Z.c[i].h].x,en[Z.c[i].h].y); if(r<n) n=r; } mv(T.ox,T.oy,n<55?12.f:17.f); } return 1;
         case T_POLIS: mv(g.x+99,g.y,20); if(g.wanted&&rnd(300)==0) g.wanted--; return 1;
         case T_KSIFRE: if(Z.go==1){ to_(T.ox,T.oy,5); return 1; } { const char* c=rts_kod[b->a]; int e=(g.now/33)%28; if(Z.pos<(int)strlen(c)) g.hk=e<(c[Z.pos]=='-'?20:5); } return 1;
         case T_ASILI: if(T.st){ g.z+=(T.oz-g.z)*.05f; if(d2(T.ox,T.oy)>9) mv(T.ox,T.oy,g.kind==5?45.f:9.f); else g.z=T.oz; } return 1;

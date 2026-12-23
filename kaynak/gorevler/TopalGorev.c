@@ -268,6 +268,8 @@ static DWORD oldBig;
 static void __cdecl onBig(void){
     char* b=(char*)0xBAACC0; int k=0; if(opt_on&&opt_son&&!ready) load(); if(opt_on&&opt_son&&ready==1) k=son_frame(b,txt("M_PASSD"),txt("M_FAIL"),txt("M_PASSR"));
     if(!k){ ((void(__cdecl*)(void))oldBig)(); return; } AT(float,0xBAA3DC)=1; AT(float,0xBAA3A4)=0; if(k==2){ *b=0; AT(float,0xBAA3DC)=0; } }
+/* the word for "wasted" / "busted" (58CA50, reached by a jump at 58FD0E) */
+static DWORD oldOlum; static void __cdecl onOlum(void){ if(opt_on&&opt_son&&ready==1&&son_soz((char*)0xBAADC0)) return; ((void(__cdecl*)(void))oldOlum)(); }
 static int w_calm(void){ char* p=AT(char*,PINFO); return p&&!HN.st&&!P.on&&(*(DWORD*)(p+0x46C)&1)&&!op(0x4AD,"i",g.ped)&&!AT(BYTE,0xBA67A4)&&!AT(BYTE,0xB7CB49); }
 /* ---- start ------------------------------------------------------------------------------------------------------------------------------------------ */
 static int wr(DWORD a,const void* d,int n){ DWORD p; if(!VirtualProtect((void*)a,n,PAGE_EXECUTE_READWRITE,&p)) return 0; memcpy((void*)a,d,n); VirtualProtect((void*)a,n,p,&p); FlushInstructionCache(GetCurrentProcess(),(void*)a,n); return 1; }
@@ -288,7 +290,7 @@ BOOL WINAPI DllMain(HINSTANCE h,DWORD r,LPVOID x){
         for(i=0;i<(int)(sizeof CK/sizeof*CK);i++) if(memcmp((void*)CK[i].a,CK[i].b,CK[i].n)&&!hooked(CK[i].a)){ bad++; note("bytes at %X differ\n",CK[i].a); }
         oldScripts=target_of(0x53BFC7); oldHud=target_of(0x53E4FF); if(!oldScripts||!oldHud){ bad++; note("call sites differ: %X %X\n",oldScripts,oldHud); }
         if(!golge_kapat()) note("shadow edges are left alone\n");
-        if(bad||!opt_on) note("not active (%d differences, switch %d)\n",bad,opt_on); else { d=(DWORD)onScripts-0x53BFC7-5; wr(0x53BFC8,&d,4); d=(DWORD)onHud-0x53E4FF-5; wr(0x53E500,&d,4); oldBones=target_of(0x5E6664); if(oldBones){ d=(DWORD)onBones-0x5E6664-5; wr(0x5E6665,&d,4); } else note("the arm is left alone\n"); oldBig=target_of(0x58FD09); if(oldBig){ d=(DWORD)onBig-0x58FD09-5; wr(0x58FD0A,&d,4); } else note("the large words are left alone\n"); note("active: scripts %X hud %X, %d missions\n",oldScripts,oldHud,NMIS); if(opt_trafik&&!tf_start()) note("the traffic is left alone\n"); } }
+        if(bad||!opt_on) note("not active (%d differences, switch %d)\n",bad,opt_on); else { d=(DWORD)onScripts-0x53BFC7-5; wr(0x53BFC8,&d,4); d=(DWORD)onHud-0x53E4FF-5; wr(0x53E500,&d,4); oldBones=target_of(0x5E6664); if(oldBones){ d=(DWORD)onBones-0x5E6664-5; wr(0x5E6665,&d,4); } else note("the arm is left alone\n"); oldBig=target_of(0x58FD09); if(oldBig){ d=(DWORD)onBig-0x58FD09-5; wr(0x58FD0A,&d,4); } else note("the large words are left alone\n"); if(oldBig&&AT(BYTE,0x58FD0E)==0xE9){ oldOlum=0x58FD0E+5+AT(DWORD,0x58FD0F); d=(DWORD)onOlum-0x58FD0E-5; wr(0x58FD0F,&d,4); } else note("the word for dying is left alone\n"); note("active: scripts %X hud %X, %d missions\n",oldScripts,oldHud,NMIS); if(opt_trafik&&!tf_start()) note("the traffic is left alone\n"); } }
     return TRUE; }
 
 #ifdef SELFTEST

@@ -8,7 +8,7 @@
 
 ## İndir
 
-Güncel sürüm: **2.2.1**
+Güncel sürüm: **2.2.2**
 
 | Dosya | Kimler için |
 |---|---|
@@ -41,6 +41,7 @@ CJ'nin yerinde Topal: yüz, gözlük, saç, sakal ve kanal logolu tişört. Hayr
 
 ### Ana görevler
 - Görevlerin özü, yerleri ve sonu aynı kalır; **55 görevin** içine toplam **164 yeni adım** eklendi: telefonla arama, kilit açma, kablo kesme, sorgu, gizlilik, kanıt fotoğrafı, konvoy ve daha fazlası.
+- Adımlar görevin geçtiği yerde oynanır: villanın kilidi villanın kapısında, alarm kutusu galerinin duvarındadır.
 - **10 bölüm sonu düşmanı** ve 106 isteğe bağlı ek görev.
 - Bir adımda başarısız olursan yeniden başlar ve biraz kolaylaşır. İki kez olmadıysa **K** ile geçebilirsin, ana görev takılmaz.
 - Oyun **zor** ayarda gelir, ayar dosyasından kolaylaştırılabilir.
@@ -151,7 +152,7 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-26f3dc66ec00eac971cfbe3ce2dafe2f0ec6c0f59d455dc607d6ed0a3cdbc4a3  Topal_Mod_Kurulum.exe
-30754865b5693e4a3de33427023713d48b7a6d1c033bcc5701e9b44a8fbf78f0  Topal_Mod_Kurulumsuz.zip
+809df522339a58853fa16fcec7a51e3223d01789a05ac710ad6542d5a6d5ef37  Topal_Mod_Kurulum.exe
+665b9acd347da714ac290ab66ef57c31273857a68067d0c97a3ec51aa591f406  Topal_Mod_Kurulumsuz.zip
 ```
 </details>

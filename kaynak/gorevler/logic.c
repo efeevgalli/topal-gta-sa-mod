@@ -233,7 +233,7 @@ static void near_miss(void){
 static void run(void){
     const BEAT* b=T.b; unsigned el; int c; float v;
     if(!g.playing&&!kiphead()){ T.bad+=(unsigned)(g.dt*1000); T.t0+=(unsigned)(g.dt*1000); T.run+=(unsigned)(g.dt*1000); if(T.bad>(ISMAIN(b)?7000u:2600u)) finish(3); return; } T.bad=0;
-    if(!condok(b->cond)&&!(b->type==T_DANCE&&T.st)){ T.nocond+=(unsigned)(g.dt*1000); if(ISMAIN(b)&&T.nocond>2500&&T.nocond<2600&&!nq&&!U.st) sub("\xDDPUCU","Araca geri d\xF6n.",0); if(T.nocond>(ISMAIN(b)?60000u:8000u)){ finish(ISMAIN(b)?2:3); return; } } else T.nocond=0;
+    if(!condok(b->cond)&&!(b->type==T_DANCE&&T.st)){ T.nocond+=(unsigned)(g.dt*1000); if(ISMAIN(b)&&T.nocond>2500&&T.nocond<2600&&!nq&&!U.st) sub("\xDDPUCU",b->cond==C_FOOT?"Ara\xE7tan in, bu ad\xFDm yaya.":b->cond==C_FLY?"Yeniden havalan.":"Araca geri d\xF6n.",0); if(T.nocond>(ISMAIN(b)?60000u:8000u)){ finish(ISMAIN(b)?2:3); return; } } else T.nocond=0;
     el=g.now>T.run?g.now-T.run:0; U.left=b->type==T_DANCE&&T.st?-1:(T.lim>el?(T.lim-el)*.001f:0); if(b->type==T_RIVAL||b->type==T_CLEAN) U.left=-1; if(b->type==T_CHASE||b->type==T_STOP||(SCENE(b->type)&&(el<200||T.run>g.now))) U.left=-1;
     if(SCENE(b->type)&&(!T.nocond||b->type==T_ATLA)) scene(); else switch(b->type){
         case T_COL: case T_CONE: case T_RING: item(); break;
@@ -300,7 +300,7 @@ static void gate_run(void){                                        /* the steps 
     for(i=0;i<np;i++) pd[i].at+=(unsigned)(g.dt*1000); b=mb+gates[k].beat+CH.i; if(T.b==b) return;
     if(CH.res){ if(CH.res==2){ CH.fail++; } else { CH.i++; CH.fail=0; ZK_off(); CH.st=g.now; } i=CH.res; CH.res=0; CH.nov=0; CH.told=0; if(CH.i>=gates[k].n){ gate_close(k); return; } if(i==2&&CH.fail==2) sub("\xDDPUCU","K tu\xFEu art\xFDk bu ad\xFDm\xFD ge\xE7""er.",0); return; }
     if(!g.playing){ if(!g.scene&&g.alive){ CH.bad+=g.dt; if(CH.bad>25) gate_close(k); } CH.at=g.now+500; return; } CH.bad=0; if(T.b) finish(3); CH.res=0; if((int)(g.now-CH.at)<0||nq) return;
-    if(!condok(b->cond)){ CH.nov+=g.dt; if(CH.nov>1.5f&&!CH.told){ CH.told=1; sub("\xDDPUCU",b->cond==C_FLY?"\xD6nce havalan.":"\xD6nce bir arac\xFDn direksiyonuna ge\xE7.",0); } if(CH.nov>100||g.kK&&CH.nov>4){ CH.res=3; CH.at=g.now; } return; }
+    if(!condok(b->cond)){ CH.nov+=g.dt; if(CH.nov>1.5f&&!CH.told){ CH.told=1; sub("\xDDPUCU",b->cond==C_FLY?"\xD6nce havalan.":b->cond==C_FOOT?"\xD6nce ara\xE7tan in.":"\xD6nce bir arac\xFDn direksiyonuna ge\xE7.",0); } if(CH.nov>100||g.kK&&CH.nov>4){ CH.res=3; CH.at=g.now; } return; }
     nq=0; U.st=0; start(b); if(CH.fail) for(i=0;i<nq;i++) if(!q[i].task){ memmove(q+i,q+i+1,(nq-1-i)*sizeof q[0]); nq--; i--; } }
 static void subs(void){ if(U.st&&g.now>=U.s1) U.st=0; if(!U.st&&nq&&!g.scene){ U.sw=q[0].w; U.st=q[0].t; U.stask=q[0].task; U.s0=g.now; U.s1=g.now+q[0].ms; memmove(q,q+1,(nq-1)*sizeof q[0]); nq--; } }
 #include "oda.c"

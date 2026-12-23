@@ -16,4 +16,10 @@ static void son_run(void){                                                  /* t
     if(cm>=0){ son_t=mis[cm].title; son_tt=g.now; } if(BM.k==1&&U.sum==1){ U.sum=2; BM.sum=1; BM.won=U.swon; BM.all=U.sall; BM.pts=U.scash; BM.s0=g.now; } }
 static float son_left(void){ unsigned len=SONLEN(BM.k); if(BM.s0&&BM.s0-BM.t0+4200>len) len=BM.s0-BM.t0+4200; return (len-(float)(g.now-BM.t0))*.001f; }
 static int son_on(void){ return BM.k&&g.now>=BM.t0&&son_left()>0; }                       /* also over when the game no longer asks */
-static void son_forget(void){ memset(&BM,0,sizeof BM); son_t=0; }
+/* the game's word for a player who died or was caught (w, empty when there is none): 1 = leave it out. MISSION FAILED says it already, both would lie on each other.
+   It also waits a moment when a mission has just been lost and our picture is still to come. Outside the missions the word stays */
+static struct{int gizle,var;unsigned t0;}OLS;
+static int son_soz(const char* w){
+    if(!*w){ memset(&OLS,0,sizeof OLS); return 0; } if(!opt_son) return 0; if(!OLS.var){ OLS.var=1; OLS.t0=g.now; } if(BM.k==2) OLS.gizle=1; if(OLS.gizle||BM.k) return 1;
+    return (cm>=0||(son_tt&&g.now-son_tt<4000))&&g.now-OLS.t0<2500; }
+static void son_forget(void){ memset(&BM,0,sizeof BM); memset(&OLS,0,sizeof OLS); son_t=0; son_tt=0; }

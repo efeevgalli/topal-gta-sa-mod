@@ -1,4 +1,4 @@
-TOPAL MOD 2.2.1 - GTA San Andreas                             Yapimci: evgalli
+TOPAL MOD 2.2.2 - GTA San Andreas                             Yapimci: evgalli
 
 KURULUMSUZ PAKET
 1. Temiz bir GTA San Andreas 1.0 US gerekir (gta_sa.exe 14.383.616 bayt). Steam ve Rockstar surumleri once 1.0 US'ye dusurulmelidir.

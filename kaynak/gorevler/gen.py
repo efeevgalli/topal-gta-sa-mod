@@ -72,6 +72,7 @@ for i,d in sorted(G.DEG.items()):
         for e in a['adim']:
             nm=e['typ']; nstep[nm]=nstep.get(nm,0)+1; ref=DI[e['dlg']] if e['dlg'] else BI[e['boss']] if e['boss'] else 0; cond=COND[nm]
             if nm=='REIS' and G.BOS[e['boss']][4]==G.ARAC: cond='C_DRIVE'
+            if nm=='SELFI' and e['x']: cond='C_ANY'        # the way there is part of the step
             if nm in('THUGS','BOSS'): cond='C_ANY'
             if nm in('ARA','SORU','KONUS','DINLE'): assert ref,(i,e)
             ORD.append((i,nm))
