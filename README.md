@@ -10,25 +10,19 @@
 
 Güncel sürüm: **2.3**
 
-| Dosya | Kimler için |
-|---|---|
-| [**Topal_Mod_Kurulum.exe**](https://github.com/efeevgalli/topal-gta-sa-mod/releases/latest/download/Topal_Mod_Kurulum.exe) | Kurulumlu: klasörü bulur, gerekenleri kurar, istersen kaldırır |
-| [**Topal_Mod_Kurulumsuz.zip**](https://github.com/efeevgalli/topal-gta-sa-mod/releases/latest/download/Topal_Mod_Kurulumsuz.zip) | Kurulumsuz: içindekileri oyun klasörüne elle kopyalarsın |
+[**Topal_Mod_Kurulumsuz.zip**](https://github.com/efeevgalli/topal-gta-sa-mod/releases/latest/download/Topal_Mod_Kurulumsuz.zip) (299 MB): içindekileri oyun klasörüne kopyalarsın, kurulum programı gerekmez.
 
-İkisinin de içinde mod ve gerekli araçlar hazırdır: CLEO 5.5.1, Mod Loader 0.3.10, SilentPatch ve Widescreen Fix. Ayrıca bir şey indirmen gerekmez.
+Zip'in içinde mod ve gerekli araçlar hazırdır: CLEO 5.5.1, Mod Loader 0.3.10, SilentPatch ve Widescreen Fix. Ayrıca bir şey indirmen gerekmez.
 
 ## Kurulum
 
 **Gereken:** temiz bir GTA San Andreas **1.0 US** (`gta_sa.exe` 14.383.616 bayt). Güncel Steam ve Rockstar sürümlerinin önce 1.0 US'ye düşürülmesi gerekir. Oyunun kendisi bu pakette **yoktur**.
 
-![Kurulum penceresi](resimler/kurulum.png)
+1. Oyunu kapat.
+2. Zip'in içindeki her şeyi `gta_sa.exe`'nin yanına kopyala, "değiştirilsin mi" sorusuna evet de.
+3. Oyunu `gta_sa.exe` ile aç.
 
-**Kurulumlu:** `Topal_Mod_Kurulum.exe` dosyasını aç, oyun klasörünü denetle, **Kur**'a bas.
-Program imzasız olduğu için Windows "bilgisayarınızı korudu" uyarısı gösterebilir. Dosyanın bu sayfadan indiğini aşağıdaki SHA-256 değeriyle doğrulayabilirsin.
-
-**Kurulumsuz:** zip'in içindeki her şeyi `gta_sa.exe`'nin yanına kopyala.
-
-**Kaldırma:** kurulum programındaki **Kaldır** düğmesi ya da `modloader` içindeki `Topal ...` klasörlerini silmek. Orijinal oyun verileri ve kayıtlar değişmez.
+**Kaldırma:** `modloader` içindeki `Topal ...` klasörlerini sil. Orijinal oyun verileri ve kayıtlar değişmez.
 
 ## Neler var?
 
@@ -135,7 +129,7 @@ Silahlar, kan ve uzuv kopması: `modloader\Topal Silahlar\TopalSilah.ini` · İ�
 ## Eski sürümden geçiş
 Eski sürümlerde görevlere eklenen adımlar ve ek görevler bu sürümde kaldırıldı. Daha önce geçtiğin ana görevlerin puanı, kaydını ilk açtığında bir kez eklenir.
 
-Kurulumlu sürümde yeni kurulumu aynı klasöre yapman yeter. Kurulumsuzda önce `modloader` içindeki `Topal ...` klasörlerini sil, sonra yenilerini kopyala. Kayıtların kalır.
+Önce `modloader` içindeki `Topal ...` klasörlerini sil, sonra yenilerini kopyala. Eskiden kurulum programıyla kurmuş olsan da aynısı geçerlidir. Kayıtların kalır.
 
 ## Sorun olursa
 - **Oyun kayıt açarken kapanıyorsa:** `modloader\Topal Ev` içinde `TopalEv.asi` dosyasının durduğunu denetle. Ev bu dosya olmadan çalışmaz.
@@ -151,7 +145,6 @@ Resmî değildir; Rockstar Games, Take-Two Interactive ve Topal kanalıyla bağ�
 <details><summary>SHA-256</summary>
 
 ```
-5a0a80bb9b5c6a466fbf7f2daacfb3538d7f761ffe5f53bcd373b532a87bbd05  Topal_Mod_Kurulum.exe
 43280386c5f28e164907d21bd30a8610fa031a9525bc681b717b079f4326a1a0  Topal_Mod_Kurulumsuz.zip
 ```
 </details>
